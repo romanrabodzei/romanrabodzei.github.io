@@ -6,7 +6,14 @@
     <atom:link href="https://romanrabodzei.github.io/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on Azure, Kubernetes, DevOps, and AI in practice.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 28 Nov 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 03 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Azure Cloud HSM Hardware Audit Logging: Verifiable Trails for Security and Compliance</title>
+      <link>https://romanrabodzei.github.io/blog/azure-cloud-hsm-audit-logging.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/azure-cloud-hsm-audit-logging.html</guid>
+      <description>Azure Cloud HSM now produces verifiable hardware-level audit trails. What that actually buys you over existing Key Vault logging, and how it changes HSM compliance posture.</description>
+      <pubDate>Wed, 11 Nov 2026 12:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>AI-500: Microsoft Certified Multi-Agent AI Solutions Expert</title>
       <link>https://romanrabodzei.github.io/blog/ai-500-multi-agent-ai-solutions-expert.html</link>
