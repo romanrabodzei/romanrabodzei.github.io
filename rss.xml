@@ -6,7 +6,21 @@
     <atom:link href="https://romanrabodzei.github.io/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on Azure, Kubernetes, DevOps, and AI in practice.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 03 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Designing for Sovereign AI: A Shared Foundation from Edge to Cloud</title>
+      <link>https://romanrabodzei.github.io/blog/designing-sovereign-ai-edge-to-cloud.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/designing-sovereign-ai-edge-to-cloud.html</guid>
+      <description>Sovereign AI isn&#x27;t one deployment model — it&#x27;s a spectrum from fully cloud to fully on-premises. A practical framework for placing each workload where its control requirements actually demand.</description>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Inside Azure Maia 300: Custom Silicon for Agentic Inference</title>
+      <link>https://romanrabodzei.github.io/blog/azure-maia-300-architecture.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/azure-maia-300-architecture.html</guid>
+      <description>Azure Maia 300 is Microsoft&#x27;s custom AI accelerator for cloud-scale agentic inference. What a single-platform design targeting inference (not training) actually means for cost and latency.</description>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>Azure Cloud HSM Hardware Audit Logging: Verifiable Trails for Security and Compliance</title>
       <link>https://romanrabodzei.github.io/blog/azure-cloud-hsm-audit-logging.html</link>
