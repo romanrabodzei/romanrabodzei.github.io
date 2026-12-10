@@ -6,7 +6,14 @@
     <atom:link href="https://romanrabodzei.github.io/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on Azure, Kubernetes, DevOps, and AI in practice.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 06 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Microsoft Entra Agent ID: Giving AI Agents an Identity of Their Own</title>
+      <link>https://romanrabodzei.github.io/blog/entra-agent-id-nonhuman-identity.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/entra-agent-id-nonhuman-identity.html</guid>
+      <description>Microsoft Entra Agent ID is now generally available, extending Conditional Access, Identity Protection, and lifecycle governance to AI agents. Why service principals and app registrations weren&#x27;t enough, and what&#x27;s still preview.</description>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>Designing for Sovereign AI: A Shared Foundation from Edge to Cloud</title>
       <link>https://romanrabodzei.github.io/blog/designing-sovereign-ai-edge-to-cloud.html</link>
