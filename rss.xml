@@ -6,7 +6,14 @@
     <atom:link href="https://romanrabodzei.github.io/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on Azure, Kubernetes, DevOps, and AI in practice.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 10 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Foundry Hosted Agents on Your Own AKS Cluster: What the Preview Actually Gives You</title>
+      <link>https://romanrabodzei.github.io/blog/foundry-hosted-agents-byo-aks.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/foundry-hosted-agents-byo-aks.html</guid>
+      <description>Microsoft Foundry now lets you run hosted agents on an AKS cluster you operate, in public preview. What it actually does, how it differs from the similarly-named AKS AI Manager, and the prerequisites and limits to know before you enable it.</description>
+      <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>Microsoft Entra Agent ID: Giving AI Agents an Identity of Their Own</title>
       <link>https://romanrabodzei.github.io/blog/entra-agent-id-nonhuman-identity.html</link>
