@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kubernetes v1.38: The Breaking Change Hiding in a Routine Upgrade — Roman Rabodzei</title>
+  <meta name="description" content="Kubernetes v1.38 lands today with pod-level resources and kuberc going stable — but the change that will actually break clusters is how the kubelet now gets its cgroup driver from the container runtime, not from config.">
+  <link rel="canonical" href="https://romanrabodzei.github.io/blog/kubernetes-v138-cgroup-driver-breaking-change.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://romanrabodzei.github.io/blog/kubernetes-v138-cgroup-driver-breaking-change.html">
+  <meta property="og:title" content="Kubernetes v1.38: The Breaking Change Hiding in a Routine Upgrade">
+  <meta property="og:description" content="Kubernetes v1.38 lands today with pod-level resources and kuberc going stable — but the change that will actually break clusters is how the kubelet now gets its cgroup driver from the container runtime, not from config.">
+  <meta property="og:image" content="https://romanrabodzei.github.io/images/kubernetes-v138-cgroup-driver-breaking-change.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kubernetes v1.38: The Breaking Change Hiding in a Routine Upgrade">
+  <meta name="twitter:description" content="Kubernetes v1.38 lands today with pod-level resources and kuberc going stable — but the change that will actually break clusters is how the kubelet now gets its cgroup driver from the container runtime, not from config.">
+  <meta name="twitter:image" content="https://romanrabodzei.github.io/images/kubernetes-v138-cgroup-driver-breaking-change.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f5f7; --surface: #ffffff; --surface2: #f5f5f7; --border: #d2d2d7;
+      --text: #1d1d1f; --muted: #6e6e73; --accent: #0071e3; --accent-dim: rgba(0, 113, 227, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #000000; --surface: #1c1c1e; --surface2: #2c2c2e; --border: #38383a;
+      --text: #f5f5f7; --muted: #98989d; --accent: #0a84ff; --accent-dim: rgba(10, 132, 255, 0.14);
+    }
+    html { scroll-behavior: smooth; background: var(--bg); overflow-x: hidden; }
+    body {
+      position: relative; z-index: 0; overflow-x: hidden; max-width: 100vw;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; transition: background .2s, color .2s;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(0,113,227,0.16) 0%, transparent 42%),
+        radial-gradient(circle at 80% 12%, rgba(94,190,255,0.12) 0%, transparent 38%),
+        radial-gradient(circle at 65% 85%, rgba(0,113,227,0.10) 0%, transparent 45%);
+      filter: blur(90px); z-index: -2; pointer-events: none;
+    }
+    [data-theme="dark"] body::before {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(10,132,255,0.32) 0%, transparent 42%),
+        radial-gradient(circle at 80% 12%, rgba(94,92,230,0.22) 0%, transparent 38%),
+        radial-gradient(circle at 65% 85%, rgba(10,132,255,0.18) 0%, transparent 45%);
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 28px 28px; opacity: .5;
+      -webkit-mask-image: radial-gradient(ellipse 70% 70% at 20% 35%, black 0%, transparent 72%);
+      mask-image: radial-gradient(ellipse 70% 70% at 20% 35%, black 0%, transparent 72%);
+      z-index: -1; pointer-events: none;
+    }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace; }
+    a { color: inherit; }
+    nav {
+      position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid var(--border);
+      padding: .7rem 1.5rem; display: flex; align-items: center; justify-content: flex-end; gap: 1rem;
+    }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .back-link { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: var(--muted); text-decoration: none; transition: color .15s; }
+    @media (hover: hover) { .back-link:hover { color: var(--accent); } }
+    .theme-toggle {
+      display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; flex-shrink: 0;
+      border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      cursor: pointer; transition: border-color .15s, color .15s, background .15s;
+    }
+    @media (hover: hover) { .theme-toggle:hover { border-color: var(--accent); color: var(--accent); } }
+    .theme-toggle svg { width: 15px; height: 15px; }
+    .theme-toggle .icon-moon { display: none; }
+    [data-theme="dark"] .theme-toggle .icon-sun  { display: none; }
+    [data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+    .theme-toggle .icon-copied { display: none; }
+    .theme-toggle.copied .icon-share  { display: none; }
+    .theme-toggle.copied .icon-copied { display: block; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 1.5rem; }
+    .article-header { padding: 3rem 0 2.5rem; border-bottom: 1px solid var(--border); margin-bottom: 2.5rem; }
+    .article-label { font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted); margin-bottom: .75rem; }
+    .article-title { font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
+    .article-title .accent { color: var(--accent); }
+    .article-meta {
+      display: flex; flex-wrap: wrap; gap: .75rem; font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; color: var(--muted); margin-bottom: 1.25rem;
+    }
+    .article-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .article-tags span {
+      font-family: 'JetBrains Mono', monospace; font-size: .68rem; padding: .15rem .5rem;
+      border-radius: 4px; border: 1px solid var(--border); color: var(--muted); background: var(--surface);
+    }
+    .article-hero { margin-bottom: 2.5rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+    .article-hero svg { display: block; width: 100%; height: auto; }
+    .article-content { padding-bottom: 4rem; }
+    .article-content p { font-size: .975rem; line-height: 1.85; color: var(--text); margin-bottom: 1.35rem; text-align: justify; }
+    .article-content h2 { font-size: 1.2rem; font-weight: 600; margin: 2.25rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border); }
+    .article-content h3 { font-size: 1rem; font-weight: 600; margin: 1.75rem 0 .6rem; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+    .article-content ul, .article-content ol { margin: .75rem 0 1.35rem 1.5rem; display: flex; flex-direction: column; gap: .45rem; }
+    .article-content li { font-size: .975rem; line-height: 1.75; color: var(--text); }
+    .article-content strong { color: var(--text); }
+    .article-content a { color: var(--accent); text-decoration: none; }
+    .article-content a:hover { text-decoration: underline; }
+    .article-content code {
+      font-family: 'JetBrains Mono', monospace; font-size: .85em; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 3px; padding: .1em .35em; color: var(--accent);
+    }
+    .callout { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
+    .callout p { margin-bottom: 0; }
+    .ref-block {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem;
+      margin: 2.5rem 0 1rem; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted);
+    }
+    .ref-block a { color: var(--accent); }
+    footer {
+      position: relative; z-index: 1; background: var(--bg); border-top: 1px solid var(--border);
+      padding: 1.5rem; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .article-header > *,
+      .article-hero,
+      .article-content > * {
+        animation: article-entrance .6s cubic-bezier(.2, .65, .3, 1) backwards;
+      }
+
+      .article-header > :nth-child(2) { animation-delay: .1s; }
+      .article-header > :nth-child(3) { animation-delay: .2s; }
+      .article-header > :nth-child(4) { animation-delay: .3s; }
+      .article-hero { animation-delay: .4s; }
+      .article-content > * { animation-delay: .5s; }
+      .article-content > :nth-child(2) { animation-delay: .56s; }
+      .article-content > :nth-child(3) { animation-delay: .62s; }
+      .article-content > :nth-child(4) { animation-delay: .68s; }
+      .article-content > :nth-child(n+5) { animation-delay: .74s; }
+
+      @keyframes article-entrance {
+        from { opacity: 0; transform: translateY(14px); }
+      }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .article-hero, .callout, .ref-block, .article-content pre {
+        transition: transform .2s ease, box-shadow .2s ease;
+      }
+
+      .article-hero:hover, .article-hero:focus-within,
+      .callout:hover, .callout:focus-within,
+      .ref-block:hover, .ref-block:focus-within,
+      .article-content pre:hover, .article-content pre:focus-within {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(0, 113, 227, .12);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      body, .back-link, .theme-toggle { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-right">
+      <a class="back-link mono" href="../index.html#blog">← back to blog</a>
+      <button class="theme-toggle" id="shareBtn" title="Share this post" aria-label="Share this post">
+        <svg class="icon-share" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        <svg class="icon-copied" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="article-header">
+      <p class="article-label mono">&gt; blog.post()</p>
+      <h1 class="article-title">Kubernetes v1.38: <span class="accent">The Breaking Change Hiding in a Routine Upgrade</span></h1>
+      <div class="article-meta">
+        <span>Roman Rabodzei</span>
+        <span>·</span>
+        <span>Dec 2026</span>
+        <span>·</span>
+        <span>~6 min read</span>
+      </div>
+      <div class="article-tags">
+        <span>Kubernetes</span>
+        <span>kubelet</span>
+        <span>cgroup v2</span>
+        <span>Platform Engineering</span>
+        <span>Release Notes</span>
+      </div>
+    </header>
+
+    <figure class="article-hero" aria-label="Illustration of a node upgrading to Kubernetes v1.38, where the kubelet now asks the container runtime for the cgroup driver via CRI instead of reading it from static configuration, and refuses to register the node if the runtime doesn't answer">
+      <svg viewBox="0 0 1200 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram contrasting the old kubelet behavior of reading a static cgroupDriver config value with the new v1.38 behavior of asking the container runtime over CRI, refusing to register the node if no answer comes back">
+        <rect width="1200" height="500" fill="#06090f"></rect>
+        <g fill="#dce8f4" opacity=".35">
+          <circle cx="70" cy="60" r="1.3"></circle>
+          <circle cx="1130" cy="70" r="1.1"></circle>
+        </g>
+
+        <text x="260" y="80" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="11">before v1.38</text>
+        <rect x="140" y="100" width="240" height="60" rx="8" fill="#101e30" stroke="#5a6b7c" stroke-width="1.6"></rect>
+        <text x="260" y="134" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">kubelet config: cgroupDriver</text>
+        <line x1="260" y1="160" x2="260" y2="200" stroke="#5a6b7c" stroke-width="1.5" stroke-dasharray="4 4"></line>
+        <rect x="140" y="200" width="240" height="60" rx="8" fill="#101e30" stroke="#5a6b7c" stroke-width="1.6"></rect>
+        <text x="260" y="226" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">read statically, trusted</text>
+        <text x="260" y="242" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">no cross-check with runtime</text>
+        <text x="260" y="300" text-anchor="middle" fill="#5a6b7c" font-family="JetBrains Mono, monospace" font-size="9">kubeadm defaulted this to "systemd" for you</text>
+
+        <line x1="420" y1="200" x2="500" y2="200" stroke="#4fc3f7" stroke-width="1.6"></line>
+        <path d="M493 194 L503 200 L493 206" fill="none" stroke="#4fc3f7" stroke-width="1.6"></path>
+
+        <text x="880" y="80" text-anchor="middle" fill="#4fc3f7" font-family="JetBrains Mono, monospace" font-size="11">v1.38 (KEP-4033)</text>
+        <rect x="760" y="100" width="240" height="60" rx="8" fill="#101e30" stroke="#4fc3f7" stroke-width="1.8"></rect>
+        <text x="880" y="134" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">kubelet asks runtime via CRI</text>
+
+        <line x1="880" y1="160" x2="880" y2="190" stroke="#4fc3f7" stroke-width="1.6"></line>
+
+        <path d="M790 190 h180 v60 h-180 z" fill="#101e30" stroke="#4fc3f7" stroke-width="1.6"></path>
+        <text x="880" y="216" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">runtime answers?</text>
+
+        <line x1="810" y1="250" x2="770" y2="300" stroke="#4fc3f7" stroke-width="1.4"></line>
+        <rect x="660" y="300" width="220" height="60" rx="8" fill="#101e30" stroke="#38546f" stroke-width="1.6"></rect>
+        <text x="770" y="326" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">yes: node registers</text>
+        <text x="770" y="342" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">driver confirmed, not assumed</text>
+
+        <line x1="950" y1="250" x2="990" y2="300" stroke="#e06c6c" stroke-width="1.4"></line>
+        <rect x="890" y="300" width="220" height="60" rx="8" fill="#101e30" stroke="#e06c6c" stroke-width="1.8"></rect>
+        <text x="1000" y="326" text-anchor="middle" fill="#f2b3b3" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">no: kubelet exits</text>
+        <text x="1000" y="342" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">node never registers</text>
+
+        <text x="600" y="430" text-anchor="middle" fill="#38546f" font-family="JetBrains Mono, monospace" font-size="10">LegacyCgroupDriverFallback is the escape hatch — temporary, not a long-term fix</text>
+      </svg>
+    </figure>
+
+    <article class="article-content">
+
+      <p>
+        Kubernetes v1.38 is scheduled to land today, and most of what's graduating is unremarkable in the best
+        way — stable APIs that have already proven themselves in beta. The feature worth actually stopping for
+        isn't a new capability at all. It's a change to how the kubelet decides which cgroup driver to use, and
+        on the wrong cluster it can mean nodes that silently fail to join after an upgrade.
+      </p>
+
+      <p>
+        A note on sourcing: as of publishing, the official v1.38 release blog post hadn't gone live yet, so
+        everything here is drawn from the project's November 23rd sneak peek, which the release team explicitly
+        flagged as subject to change before cut. Treat the specifics as "very likely, pending the final release
+        notes," not gospel — and check <code>CHANGELOG-1.38.md</code> before you touch a production cluster.
+      </p>
+
+      <h2>The breaking change: KEP-4033, cgroup driver from CRI</h2>
+
+      <p>
+        Up to now, the kubelet has trusted whatever you told it in <code>cgroupDriver</code> — a static config
+        value, usually <code>systemd</code>, that <code>kubeadm</code> has been defaulting to for you without much
+        fanfare. v1.38 flips that: the kubelet now asks the container runtime directly, over CRI, which cgroup
+        driver it's actually using, and uses that answer instead of your config. If the runtime doesn't report a
+        driver — an older containerd build, a runtime that hasn't implemented this CRI field yet — the kubelet
+        retries, and if it still gets nothing, it <strong>exits before registering the node</strong>. No degraded
+        mode, no warning-and-continue. The node just doesn't come up.
+      </p>
+
+      <p>
+        There's a temporary escape hatch: the <code>LegacyCgroupDriverFallback</code> feature gate lets the
+        kubelet fall back to the old static-config behavior when the runtime stays silent. It's explicitly framed
+        as a short-term bridge, not a setting to leave on indefinitely — the direction of travel is clearly toward
+        requiring runtimes to report this correctly.
+      </p>
+
+      <div class="callout">
+        <p><strong>Before you upgrade a node pool:</strong> confirm your container runtime version actually
+        implements CRI's cgroup-driver reporting. If you're running an older containerd or a runtime fork that
+        hasn't picked this up, you will want <code>LegacyCgroupDriverFallback</code> enabled going into the
+        upgrade, not discovered as the fix after a node pool fails to scale up.</p>
+      </div>
+
+      <h2>What's graduating to stable alongside it</h2>
+
+      <ul>
+        <li><strong>Pod-level resources (KEP-2837).</strong> Resource requests and limits can be set at the pod
+        level, not just per-container. The detail worth knowing: on cgroup v2 nodes with <code>LimitedSwap</code>
+        enabled, a pod whose pod-level memory request equals its limit now gets <strong>no swap at all</strong> —
+        a behavior change for anyone relying on swap headroom for bursty workloads.</li>
+        <li><strong>DRA partitionable devices (KEP-4815).</strong> The <code>DRAPartitionableDevices</code> feature
+        gate locks on, letting Dynamic Resource Allocation carve a single physical device — a GPU, for instance —
+        into schedulable partitions rather than allocating it whole to one pod.</li>
+        <li><strong><code>kuberc</code>, kubectl user preferences (KEP-3104).</strong> The
+        <code>kubectl.config.k8s.io/v1beta1</code> config moves toward stable. Note the cleanup alongside it: the
+        deprecated <code>name</code> field in allowlist entries is gone — if you have a <code>kuberc</code> file
+        still using <code>name</code>, switch it to <code>command</code> before upgrading.</li>
+      </ul>
+
+      <h2>Smaller removals worth a pre-upgrade grep</h2>
+
+      <ul>
+        <li><strong>kubectl WebSocket opt-out variables removed (KEP-4006).</strong> If any CI script still sets
+        <code>KUBECTL_REMOTE_COMMAND_WEBSOCKETS</code> or <code>KUBECTL_PORT_FORWARD_WEBSOCKETS</code> to force
+        the old SPDY transport, those variables no longer do anything.</li>
+        <li><strong>cgroup v1 is still being phased down (KEP-5573).</strong> Since v1.35 the kubelet already
+        fails on cgroup v1 nodes unless you explicitly set <code>failCgroupV1: false</code>. That's labeled a
+        short-term fix, not a permanent opt-out — cgroup v1 nodes are on borrowed time regardless of this flag.</li>
+        <li><strong>Admission webhooks still don't see auth-check resources (KEP-5793).</strong> This defaulted on
+        back in v1.37: webhooks stopped receiving <code>TokenReview</code>, <code>SubjectAccessReview</code>, and
+        similar requests. It's not new in v1.38, but worth a reminder if your webhook logic was quietly depending
+        on seeing them.</li>
+      </ul>
+
+      <p>
+        None of this is an update to defer. KEP-4033 is the one that can actually produce a bad morning — add a
+        runtime-version check to your pre-upgrade checklist, not an afterthought if a node pool stalls.
+      </p>
+
+      <div class="ref-block">
+        <strong>Further reading:</strong><br><br>
+        <a href="https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/" target="_blank" rel="noopener">Kubernetes v1.38 Sneak Peek — Kubernetes Blog</a>
+      </div>
+
+    </article>
+  </div>
+
+  <footer>
+    <span class="mono">&copy; <span id="year"></span> Roman Rabodzei &nbsp;·&nbsp; <a href="../index.html#blog" style="color: var(--accent);">← back to blog</a></span>
+  </footer>
+
+  <script>
+    const html = document.documentElement;
+    function applyTheme(t) { html.setAttribute('data-theme', t); localStorage.setItem('theme', t); }
+    const saved = localStorage.getItem('theme') || 'dark';
+    applyTheme(saved);
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+    const shareBtn = document.getElementById('shareBtn');
+    shareBtn.addEventListener('click', async () => {
+      const shareData = { title: document.title, url: location.href };
+      if (navigator.share) {
+        try { await navigator.share(shareData); shareBtn.classList.add('copied'); setTimeout(() => shareBtn.classList.remove('copied'), 1500); } catch (e) {}
+        return;
+      }
+      try { await navigator.clipboard.writeText(location.href); shareBtn.classList.add('copied'); setTimeout(() => shareBtn.classList.remove('copied'), 1500); } catch (e) {}
+    });
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>

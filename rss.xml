@@ -6,7 +6,21 @@
     <atom:link href="https://romanrabodzei.github.io/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on Azure, Kubernetes, DevOps, and AI in practice.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 12 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Kubernetes v1.38: The Breaking Change Hiding in a Routine Upgrade</title>
+      <link>https://romanrabodzei.github.io/blog/kubernetes-v138-cgroup-driver-breaking-change.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/kubernetes-v138-cgroup-driver-breaking-change.html</guid>
+      <description>Kubernetes v1.38 lands today with pod-level resources and kuberc going stable — but the change that will actually break clusters is how the kubelet now gets its cgroup driver from the container runtime, not from config.</description>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>The Gateway API Inference Extension Is GA: Routing That Understands LLM Traffic</title>
+      <link>https://romanrabodzei.github.io/blog/gateway-api-inference-extension-ga.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/gateway-api-inference-extension-ga.html</guid>
+      <description>The Kubernetes Gateway API Inference Extension has reached GA. Why round-robin and path-based routing are the wrong model for LLM inference, and what InferencePool and the endpoint picker actually do differently.</description>
+      <pubDate>Wed, 16 Dec 2026 11:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>Foundry Hosted Agents on Your Own AKS Cluster: What the Preview Actually Gives You</title>
       <link>https://romanrabodzei.github.io/blog/foundry-hosted-agents-byo-aks.html</link>
