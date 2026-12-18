@@ -6,7 +6,14 @@
     <atom:link href="https://romanrabodzei.github.io/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on Azure, Kubernetes, DevOps, and AI in practice.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 16 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Programmatic Tool Calling in GitHub Copilot: Letting the Model Write the Orchestration</title>
+      <link>https://romanrabodzei.github.io/blog/github-copilot-programmatic-tool-calling.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/github-copilot-programmatic-tool-calling.html</guid>
+      <description>GitHub Copilot's new programmatic tool calling preview lets the model write a short JavaScript program that chains, loops, and filters tool calls locally instead of round-tripping through the model for each one. What it changes and what still goes through permission checks.</description>
+      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>Kubernetes v1.38: The Breaking Change Hiding in a Routine Upgrade</title>
       <link>https://romanrabodzei.github.io/blog/kubernetes-v138-cgroup-driver-breaking-change.html</link>
