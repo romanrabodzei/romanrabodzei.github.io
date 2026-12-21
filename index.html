@@ -1454,11 +1454,11 @@
           <h3>📝 Latest Posts</h3>
           <p>Notes on Azure, Kubernetes, and DevOps in practice.</p>
           <ul class="latest-posts-list mono">
+            <li><a href="blog/kubernetes-cve-december-2026-apiserver-gc-token.html"><span class="accent">&gt;</span> Two Kubernetes CVEs You Should Already Have Patched</a></li>
             <li><a href="blog/github-copilot-programmatic-tool-calling.html"><span class="accent">&gt;</span> Programmatic Tool Calling in GitHub Copilot: Letting the Model Write the Orchestration</a></li>
             <li><a href="blog/kubernetes-v138-cgroup-driver-breaking-change.html"><span class="accent">&gt;</span> Kubernetes v1.38: The Breaking Change Hiding in a Routine Upgrade</a></li>
             <li><a href="blog/gateway-api-inference-extension-ga.html"><span class="accent">&gt;</span> The Gateway API Inference Extension Is GA: Routing That Understands LLM Traffic</a></li>
             <li><a href="blog/foundry-hosted-agents-byo-aks.html"><span class="accent">&gt;</span> Foundry Hosted Agents on Your Own AKS Cluster: What the Preview Actually Gives You</a></li>
-            <li><a href="blog/entra-agent-id-nonhuman-identity.html"><span class="accent">&gt;</span> Microsoft Entra Agent ID: Giving AI Agents an Identity of Their Own</a></li>
             <!-- <li><a href="blog/open-weight-model-risk-enterprise.html"><span class="accent">&gt;</span> Managing Open-Weight Model Risk in Enterprise Deployments</a></li> -->
             <!-- <li><a href="blog/kueue-admission-tracing-headlamp.html"><span class="accent">&gt;</span> Why Is My Kubernetes Job Still Pending? Tracing Kueue Admission with Headlamp</a></li> -->
             <!-- <li><a href="blog/claude-model-refresh-economics-nov2026.html"><span class="accent">&gt;</span> Claude's November Model Lineup: Opus 5.5, Haiku 5.5, and the Economics of "Good Enough"</a></li> -->
@@ -1904,6 +1904,13 @@
         <p>Thoughts on Azure, Kubernetes, DevOps patterns, cloud security, and AI.</p>
       </div>
       <div class="blog-list">
+        <a class="blog-item" href="blog/kubernetes-cve-december-2026-apiserver-gc-token.html">
+          <div>
+            <div class="blog-item-title">Two Kubernetes CVEs You Should Already Have Patched</div>
+            <div class="blog-item-desc">Kubernetes disclosed two high-severity control-plane CVEs on December 8, 2026: an RCE in kube-apiserver via a CRD JSONPath range, and a service account token leak in the garbage collector via crafted owner references. What they are and how to mitigate if you can't patch yet.</div>
+          </div>
+          <div class="blog-item-date">Dec 2026</div>
+        </a>
         <a class="blog-item" href="blog/github-copilot-programmatic-tool-calling.html">
           <div>
             <div class="blog-item-title">Programmatic Tool Calling in GitHub Copilot: Letting the Model Write the Orchestration</div>

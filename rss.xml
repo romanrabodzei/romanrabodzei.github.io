@@ -6,7 +6,14 @@
     <atom:link href="https://romanrabodzei.github.io/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on Azure, Kubernetes, DevOps, and AI in practice.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 18 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Two Kubernetes CVEs You Should Already Have Patched</title>
+      <link>https://romanrabodzei.github.io/blog/kubernetes-cve-december-2026-apiserver-gc-token.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/kubernetes-cve-december-2026-apiserver-gc-token.html</guid>
+      <description>Kubernetes disclosed two high-severity control-plane CVEs on December 8, 2026: an RCE in kube-apiserver via a CRD JSONPath range, and a service account token leak in the garbage collector via crafted owner references. What they are and how to mitigate if you can't patch yet.</description>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>Programmatic Tool Calling in GitHub Copilot: Letting the Model Write the Orchestration</title>
       <link>https://romanrabodzei.github.io/blog/github-copilot-programmatic-tool-calling.html</link>
