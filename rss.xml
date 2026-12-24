@@ -6,7 +6,14 @@
     <atom:link href="https://romanrabodzei.github.io/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on Azure, Kubernetes, DevOps, and AI in practice.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Kubernetes Is Removing the IPVS Proxy Mode: What to Do Before v1.40</title>
+      <link>https://romanrabodzei.github.io/blog/kube-proxy-ipvs-removal-nftables.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/kube-proxy-ipvs-removal-nftables.html</guid>
+      <description>SIG Network has scheduled kube-proxy's IPVS backend for removal in Kubernetes v1.40, deprecated since v1.35. Why IPVS lost to nftables, and how to migrate a cluster before the removal lands.</description>
+      <pubDate>Thu, 24 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>Two Kubernetes CVEs You Should Already Have Patched</title>
       <link>https://romanrabodzei.github.io/blog/kubernetes-cve-december-2026-apiserver-gc-token.html</link>
