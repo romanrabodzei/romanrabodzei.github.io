@@ -8,6 +8,13 @@
     <language>en-us</language>
     <lastBuildDate>Thu, 24 Dec 2026 12:00:00 GMT</lastBuildDate>
     <item>
+      <title>GPU Slicing Goes Stable: DRA Partitionable Devices in Kubernetes v1.38</title>
+      <link>https://romanrabodzei.github.io/blog/dra-partitionable-devices-gpu-slicing.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/dra-partitionable-devices-gpu-slicing.html</guid>
+      <description>KEP-4815 went stable in Kubernetes v1.38, letting DRA drivers advertise overlapping partitions of one physical device — NVIDIA MIG profiles, multi-host TPU slices — backed by shared counters the scheduler tracks so conflicting partitions never double-allocate.</description>
+      <pubDate>Thu, 24 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>Kubernetes Is Removing the IPVS Proxy Mode: What to Do Before v1.40</title>
       <link>https://romanrabodzei.github.io/blog/kube-proxy-ipvs-removal-nftables.html</link>
       <guid isPermaLink="true">https://romanrabodzei.github.io/blog/kube-proxy-ipvs-removal-nftables.html</guid>
