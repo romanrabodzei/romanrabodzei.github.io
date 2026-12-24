@@ -196,51 +196,44 @@
       </div>
     </header>
 
-    <figure class="article-hero" aria-label="Illustration showing kube-proxy's three proxy modes — iptables, IPVS, and nftables — with IPVS marked deprecated since v1.35 and scheduled for removal in v1.40, while nftables is the recommended replacement">
-      <svg viewBox="0 0 1200 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timeline diagram: kube-proxy IPVS backend deprecated in Kubernetes v1.35 and scheduled for removal in v1.40, with nftables shown as the GA replacement and iptables as the fallback for older kernels">
+    <figure class="article-hero" aria-label="Illustration showing kube-proxy branching into three kernel backends — IPVS, iptables, and nftables — with IPVS marked for removal and nftables as the recommended long-term replacement">
+      <svg viewBox="0 0 1200 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of kube-proxy in userspace selecting one of three kernel backends: IPVS (crossed out, deprecated and scheduled for removal in v1.40), iptables (kept as a fallback), and nftables (checked, GA since v1.33 and meant to replace both others)">
         <rect width="1200" height="500" fill="#06090f"></rect>
         <g fill="#dce8f4" opacity=".35">
-          <circle cx="70" cy="60" r="1.3"></circle>
-          <circle cx="1130" cy="70" r="1.1"></circle>
+          <circle cx="70" cy="50" r="1.3"></circle>
+          <circle cx="1130" cy="45" r="1.1"></circle>
         </g>
 
-        <text x="600" y="55" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="11">kube-proxy backend timeline</text>
+        <text x="600" y="40" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="12">kube-proxy's relationship to the Linux kernel</text>
 
-        <line x1="100" y1="110" x2="1100" y2="110" stroke="#38383a" stroke-width="2"></line>
-        <circle cx="260" cy="110" r="5" fill="#5a6b7c"></circle>
-        <text x="260" y="95" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">v1.33</text>
-        <text x="260" y="135" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">nftables reaches GA</text>
+        <rect x="430" y="60" width="340" height="55" rx="8" fill="#101e30" stroke="#4fc3f7" stroke-width="1.8"></rect>
+        <text x="600" y="93" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">kube-proxy (userspace)</text>
 
-        <circle cx="560" cy="110" r="5" fill="#e0a86c"></circle>
-        <text x="560" y="95" text-anchor="middle" fill="#e0a86c" font-family="JetBrains Mono, monospace" font-size="9">v1.35</text>
-        <text x="560" y="135" text-anchor="middle" fill="#e0a86c" font-family="JetBrains Mono, monospace" font-size="9">IPVS officially deprecated</text>
+        <line x1="600" y1="115" x2="600" y2="150" stroke="#38546f" stroke-width="2"></line>
+        <text x="600" y="172" text-anchor="middle" fill="#6e7e8f" font-family="JetBrains Mono, monospace" font-size="9">selects one backend, talks to the kernel</text>
 
-        <circle cx="900" cy="110" r="6" fill="#e06c6c"></circle>
-        <text x="900" y="95" text-anchor="middle" fill="#f2b3b3" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">v1.40 (planned)</text>
-        <text x="900" y="135" text-anchor="middle" fill="#f2b3b3" font-family="JetBrains Mono, monospace" font-size="9">IPVS backend removed</text>
+        <rect x="100" y="200" width="300" height="190" rx="10" fill="#1a0f0f" stroke="#e06c6c" stroke-width="2"></rect>
+        <text x="250" y="238" text-anchor="middle" fill="#f2b3b3" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">IPVS</text>
+        <text x="250" y="260" text-anchor="middle" fill="#e0a0a0" font-family="JetBrains Mono, monospace" font-size="9">kernel virtual-server API</text>
+        <text x="250" y="278" text-anchor="middle" fill="#e0a0a0" font-family="JetBrains Mono, monospace" font-size="9">no batch updates</text>
+        <text x="250" y="296" text-anchor="middle" fill="#e0a0a0" font-family="JetBrains Mono, monospace" font-size="9">still leans on iptables</text>
+        <line x1="160" y1="335" x2="340" y2="365" stroke="#e06c6c" stroke-width="5"></line>
+        <line x1="340" y1="335" x2="160" y2="365" stroke="#e06c6c" stroke-width="5"></line>
 
-        <rect x="140" y="190" width="300" height="90" rx="8" fill="#101e30" stroke="#5a6b7c" stroke-width="1.6"></rect>
-        <text x="290" y="220" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">ipvs</text>
-        <text x="290" y="240" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">kernel IPVS API, no batch updates</text>
-        <text x="290" y="255" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">still depends on iptables underneath</text>
-        <text x="290" y="270" text-anchor="middle" fill="#f2b3b3" font-family="JetBrains Mono, monospace" font-size="8">deprecated → removed in v1.40</text>
+        <rect x="450" y="200" width="300" height="190" rx="10" fill="#101e30" stroke="#5a6b7c" stroke-width="1.8"></rect>
+        <text x="600" y="238" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">iptables</text>
+        <text x="600" y="260" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">linear rule evaluation</text>
+        <text x="600" y="278" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">same long-term support issue</text>
+        <text x="600" y="296" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">current default, fallback mode</text>
 
-        <rect x="450" y="190" width="300" height="90" rx="8" fill="#101e30" stroke="#5a6b7c" stroke-width="1.6"></rect>
-        <text x="600" y="220" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">iptables</text>
-        <text x="600" y="240" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">same long-term support problem</text>
-        <text x="600" y="255" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">kept as fallback for old kernels</text>
-        <text x="600" y="270" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">still the current kube-proxy default</text>
+        <rect x="800" y="200" width="300" height="190" rx="10" fill="#0d2233" stroke="#4fc3f7" stroke-width="2.5"></rect>
+        <text x="950" y="238" text-anchor="middle" fill="#eaf6ff" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">nftables</text>
+        <text x="950" y="260" text-anchor="middle" fill="#8fd4ff" font-family="JetBrains Mono, monospace" font-size="9">modern kernel packet filter</text>
+        <text x="950" y="278" text-anchor="middle" fill="#8fd4ff" font-family="JetBrains Mono, monospace" font-size="9">GA since v1.33, feature-complete</text>
+        <text x="950" y="296" text-anchor="middle" fill="#8fd4ff" font-family="JetBrains Mono, monospace" font-size="9">meant to replace both others</text>
+        <path d="M900 340 L950 372 L1000 340" fill="none" stroke="#4fc3f7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
 
-        <rect x="760" y="190" width="300" height="90" rx="8" fill="#101e30" stroke="#4fc3f7" stroke-width="1.8"></rect>
-        <text x="910" y="220" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">nftables</text>
-        <text x="910" y="240" text-anchor="middle" fill="#4fc3f7" font-family="JetBrains Mono, monospace" font-size="8">feature-complete, GA since v1.33</text>
-        <text x="910" y="255" text-anchor="middle" fill="#4fc3f7" font-family="JetBrains Mono, monospace" font-size="8">slightly better perf than ipvs</text>
-        <text x="910" y="270" text-anchor="middle" fill="#4fc3f7" font-family="JetBrains Mono, monospace" font-size="8">meant to replace both backends</text>
-
-        <line x1="290" y1="280" x2="910" y2="340" stroke="#4fc3f7" stroke-width="1.4" stroke-dasharray="5 4"></line>
-        <path d="M898 333 L912 339 L903 350" fill="none" stroke="#4fc3f7" stroke-width="1.4"></path>
-        <text x="600" y="400" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">migration path: on v1.36+ with kernel 5.13+, switch mode: ipvs → nftables</text>
-        <text x="600" y="420" text-anchor="middle" fill="#38546f" font-family="JetBrains Mono, monospace" font-size="9">older clusters without nftables support fall back to iptables, not a long-term home</text>
+        <text x="600" y="435" text-anchor="middle" fill="#38546f" font-family="JetBrains Mono, monospace" font-size="10">IPVS deprecated in v1.35, scheduled for removal in v1.40 — migrate to nftables ahead of that date</text>
       </svg>
     </figure>
 
