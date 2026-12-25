@@ -6,7 +6,14 @@
     <atom:link href="https://romanrabodzei.github.io/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on Azure, Kubernetes, DevOps, and AI in practice.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 24 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>CPU Is Busy, But Is Anything Waiting? Using PSI to Diagnose Kubernetes Contention</title>
+      <link>https://romanrabodzei.github.io/blog/psi-cpu-pressure-vs-utilization.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/psi-cpu-pressure-vs-utilization.html</guid>
+      <description>A Kubernetes blog experiment shows a node at 2001m CPU with 0.33% pressure in one run and 99.63% in another. How PSI (stable since v1.36) separates busy from contended, and how to tell contention from CPU-limit throttling.</description>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>GPU Slicing Goes Stable: DRA Partitionable Devices in Kubernetes v1.38</title>
       <link>https://romanrabodzei.github.io/blog/dra-partitionable-devices-gpu-slicing.html</link>

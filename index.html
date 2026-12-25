@@ -1454,6 +1454,7 @@
           <h3>📝 Latest Posts</h3>
           <p>Notes on Azure, Kubernetes, and DevOps in practice.</p>
           <ul class="latest-posts-list mono">
+            <li><a href="blog/psi-cpu-pressure-vs-utilization.html"><span class="accent">&gt;</span> CPU Is Busy, But Is Anything Waiting? Using PSI to Diagnose Kubernetes Contention</a></li>
             <li><a href="blog/dra-partitionable-devices-gpu-slicing.html"><span class="accent">&gt;</span> GPU Slicing Goes Stable: DRA Partitionable Devices in Kubernetes v1.38</a></li>
             <li><a href="blog/kube-proxy-ipvs-removal-nftables.html"><span class="accent">&gt;</span> Kubernetes Is Removing the IPVS Proxy Mode: What to Do Before v1.40</a></li>
             <li><a href="blog/kubernetes-cve-december-2026-apiserver-gc-token.html"><span class="accent">&gt;</span> Two Kubernetes CVEs You Should Already Have Patched</a></li>
@@ -1906,6 +1907,13 @@
         <p>Thoughts on Azure, Kubernetes, DevOps patterns, cloud security, and AI.</p>
       </div>
       <div class="blog-list">
+        <a class="blog-item" href="blog/psi-cpu-pressure-vs-utilization.html">
+          <div>
+            <div class="blog-item-title">CPU Is Busy, But Is Anything Waiting? Using PSI to Diagnose Kubernetes Contention</div>
+            <div class="blog-item-desc">A Kubernetes blog experiment shows a node at 2001m CPU with 0.33% pressure in one run and 99.63% in another. How PSI (stable since v1.36) separates busy from contended, and how to tell contention from CPU-limit throttling.</div>
+          </div>
+          <div class="blog-item-date">Dec 2026</div>
+        </a>
         <a class="blog-item" href="blog/dra-partitionable-devices-gpu-slicing.html">
           <div>
             <div class="blog-item-title">GPU Slicing Goes Stable: DRA Partitionable Devices in Kubernetes v1.38</div>
