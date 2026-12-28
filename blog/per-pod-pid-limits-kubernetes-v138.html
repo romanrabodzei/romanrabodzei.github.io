@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Per-Pod PID Limits in Kubernetes v1.38: Fork-Bomb Containment Without Starving Infra Pods — Roman Rabodzei</title>
+  <meta name="description" content="Kubernetes v1.38 adds an alpha per-Pod PID limit (KEP-6063, PerPodPIDLimit gate): set spec.resources.limits.pids from 128 to 16384, enforced as the lower of the Pod and node podPidsLimit values on cgroup v2 nodes.">
+  <link rel="canonical" href="https://romanrabodzei.github.io/blog/per-pod-pid-limits-kubernetes-v138.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://romanrabodzei.github.io/blog/per-pod-pid-limits-kubernetes-v138.html">
+  <meta property="og:title" content="Per-Pod PID Limits in Kubernetes v1.38: Fork-Bomb Containment Without Starving Infra Pods">
+  <meta property="og:description" content="Kubernetes v1.38 adds an alpha per-Pod PID limit (KEP-6063, PerPodPIDLimit gate): set spec.resources.limits.pids from 128 to 16384, enforced as the lower of the Pod and node podPidsLimit values on cgroup v2 nodes.">
+  <meta property="og:image" content="https://romanrabodzei.github.io/images/per-pod-pid-limits-kubernetes-v138.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Per-Pod PID Limits in Kubernetes v1.38: Fork-Bomb Containment Without Starving Infra Pods">
+  <meta name="twitter:description" content="Kubernetes v1.38 adds an alpha per-Pod PID limit (KEP-6063, PerPodPIDLimit gate): set spec.resources.limits.pids from 128 to 16384, enforced as the lower of the Pod and node podPidsLimit values on cgroup v2 nodes.">
+  <meta name="twitter:image" content="https://romanrabodzei.github.io/images/per-pod-pid-limits-kubernetes-v138.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f5f7; --surface: #ffffff; --surface2: #f5f5f7; --border: #d2d2d7;
+      --text: #1d1d1f; --muted: #6e6e73; --accent: #0071e3; --accent-dim: rgba(0, 113, 227, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #000000; --surface: #1c1c1e; --surface2: #2c2c2e; --border: #38383a;
+      --text: #f5f5f7; --muted: #98989d; --accent: #0a84ff; --accent-dim: rgba(10, 132, 255, 0.14);
+    }
+    html { scroll-behavior: smooth; background: var(--bg); overflow-x: hidden; }
+    body {
+      position: relative; z-index: 0; overflow-x: hidden; max-width: 100vw;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; transition: background .2s, color .2s;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(0,113,227,0.16) 0%, transparent 42%),
+        radial-gradient(circle at 80% 12%, rgba(94,190,255,0.12) 0%, transparent 38%),
+        radial-gradient(circle at 65% 85%, rgba(0,113,227,0.10) 0%, transparent 45%);
+      filter: blur(90px); z-index: -2; pointer-events: none;
+    }
+    [data-theme="dark"] body::before {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(10,132,255,0.32) 0%, transparent 42%),
+        radial-gradient(circle at 80% 12%, rgba(94,92,230,0.22) 0%, transparent 38%),
+        radial-gradient(circle at 65% 85%, rgba(10,132,255,0.18) 0%, transparent 45%);
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 28px 28px; opacity: .5;
+      -webkit-mask-image: radial-gradient(ellipse 70% 70% at 20% 35%, black 0%, transparent 72%);
+      mask-image: radial-gradient(ellipse 70% 70% at 20% 35%, black 0%, transparent 72%);
+      z-index: -1; pointer-events: none;
+    }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace; }
+    a { color: inherit; }
+    nav {
+      position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid var(--border);
+      padding: .7rem 1.5rem; display: flex; align-items: center; justify-content: flex-end; gap: 1rem;
+    }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .back-link { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: var(--muted); text-decoration: none; transition: color .15s; }
+    @media (hover: hover) { .back-link:hover { color: var(--accent); } }
+    .theme-toggle {
+      display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; flex-shrink: 0;
+      border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      cursor: pointer; transition: border-color .15s, color .15s, background .15s;
+    }
+    @media (hover: hover) { .theme-toggle:hover { border-color: var(--accent); color: var(--accent); } }
+    .theme-toggle svg { width: 15px; height: 15px; }
+    .theme-toggle .icon-moon { display: none; }
+    [data-theme="dark"] .theme-toggle .icon-sun  { display: none; }
+    [data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+    .theme-toggle .icon-copied { display: none; }
+    .theme-toggle.copied .icon-share  { display: none; }
+    .theme-toggle.copied .icon-copied { display: block; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 1.5rem; }
+    .article-header { padding: 3rem 0 2.5rem; border-bottom: 1px solid var(--border); margin-bottom: 2.5rem; }
+    .article-label { font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted); margin-bottom: .75rem; }
+    .article-title { font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
+    .article-title .accent { color: var(--accent); }
+    .article-meta {
+      display: flex; flex-wrap: wrap; gap: .75rem; font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; color: var(--muted); margin-bottom: 1.25rem;
+    }
+    .article-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .article-tags span {
+      font-family: 'JetBrains Mono', monospace; font-size: .68rem; padding: .15rem .5rem;
+      border-radius: 4px; border: 1px solid var(--border); color: var(--muted); background: var(--surface);
+    }
+    .article-hero { margin-bottom: 2.5rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+    .article-hero svg { display: block; width: 100%; height: auto; }
+    .article-content { padding-bottom: 4rem; }
+    .article-content p { font-size: .975rem; line-height: 1.85; color: var(--text); margin-bottom: 1.35rem; text-align: justify; }
+    .article-content h2 { font-size: 1.2rem; font-weight: 600; margin: 2.25rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border); }
+    .article-content h3 { font-size: 1rem; font-weight: 600; margin: 1.75rem 0 .6rem; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+    .article-content ul, .article-content ol { margin: .75rem 0 1.35rem 1.5rem; display: flex; flex-direction: column; gap: .45rem; }
+    .article-content li { font-size: .975rem; line-height: 1.75; color: var(--text); }
+    .article-content strong { color: var(--text); }
+    .article-content a { color: var(--accent); text-decoration: none; }
+    .article-content a:hover { text-decoration: underline; }
+    .article-content code {
+      font-family: 'JetBrains Mono', monospace; font-size: .85em; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 3px; padding: .1em .35em; color: var(--accent);
+    }
+    .article-content pre {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1rem 1.15rem;
+      overflow-x: auto; margin: 1rem 0 1.5rem;
+      max-width: 100%; box-sizing: border-box;
+    }
+    .article-content pre code {
+      background: none; border: none; padding: 0;
+      color: var(--text); font-size: .82rem; line-height: 1.6;
+    }
+    .callout { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
+    .callout p { margin-bottom: 0; }
+    .ref-block {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem;
+      margin: 2.5rem 0 1rem; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted);
+    }
+    .ref-block a { color: var(--accent); }
+    footer {
+      position: relative; z-index: 1; background: var(--bg); border-top: 1px solid var(--border);
+      padding: 1.5rem; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .article-header > *,
+      .article-hero,
+      .article-content > * {
+        animation: article-entrance .6s cubic-bezier(.2, .65, .3, 1) backwards;
+      }
+
+      .article-header > :nth-child(2) { animation-delay: .1s; }
+      .article-header > :nth-child(3) { animation-delay: .2s; }
+      .article-header > :nth-child(4) { animation-delay: .3s; }
+      .article-hero { animation-delay: .4s; }
+      .article-content > * { animation-delay: .5s; }
+      .article-content > :nth-child(2) { animation-delay: .56s; }
+      .article-content > :nth-child(3) { animation-delay: .62s; }
+      .article-content > :nth-child(4) { animation-delay: .68s; }
+      .article-content > :nth-child(n+5) { animation-delay: .74s; }
+
+      @keyframes article-entrance {
+        from { opacity: 0; transform: translateY(14px); }
+      }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .article-hero, .callout, .ref-block, .article-content pre {
+        transition: transform .2s ease, box-shadow .2s ease;
+      }
+
+      .article-hero:hover, .article-hero:focus-within,
+      .callout:hover, .callout:focus-within,
+      .ref-block:hover, .ref-block:focus-within,
+      .article-content pre:hover, .article-content pre:focus-within {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(0, 113, 227, .12);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      body, .back-link, .theme-toggle { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-right">
+      <a class="back-link mono" href="../index.html#blog">← back to blog</a>
+      <button class="theme-toggle" id="shareBtn" title="Share this post" aria-label="Share this post">
+        <svg class="icon-share" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        <svg class="icon-copied" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="article-header">
+      <p class="article-label mono">&gt; blog.post()</p>
+      <h1 class="article-title">Per-Pod PID Limits: <span class="accent">Containing Fork Bombs in v1.38</span></h1>
+      <div class="article-meta">
+        <span>Roman Rabodzei</span>
+        <span>·</span>
+        <span>Dec 2026</span>
+        <span>·</span>
+        <span>~6 min read</span>
+      </div>
+      <div class="article-tags">
+        <span>Kubernetes</span>
+        <span>Security</span>
+        <span>kubelet</span>
+        <span>cgroup v2</span>
+        <span>AI Agents</span>
+      </div>
+    </header>
+
+    <figure class="article-hero" aria-label="Illustration of per-Pod PID limits: a Pod-level limits.pids value and the node podPidsLimit feed the kubelet, which enforces the lower one on the Pod cgroup pids.max">
+      <svg viewBox="0 0 1200 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of KEP-6063: a Pod sets spec.resources.limits.pids, the kubelet compares it with the node podPidsLimit, applies the lower value to the Pod-level cgroup pids.max, and emits a PIDLimitCapped event when the request exceeds the node cap">
+        <rect width="1200" height="500" fill="#06090f"></rect>
+        <text x="600" y="50" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="11">KEP-6063 — one Pod-level cgroup, the lower of two PID limits wins</text>
+        <rect x="60" y="90" width="300" height="90" rx="8" fill="#101e30" stroke="#4fc3f7" stroke-width="1.8"></rect>
+        <text x="210" y="118" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">Pod spec (alpha)</text>
+        <text x="210" y="138" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">resources.limits.pids: "512"</text>
+        <text x="210" y="158" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">valid range 128–16384</text>
+        <rect x="60" y="250" width="300" height="90" rx="8" fill="#101e30" stroke="#5a6b7c" stroke-width="1.8"></rect>
+        <text x="210" y="278" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">Node: kubelet config</text>
+        <text x="210" y="298" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">podPidsLimit: 4096</text>
+        <text x="210" y="318" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">applies to every Pod on the node</text>
+        <line x1="360" y1="135" x2="470" y2="215" stroke="#4fc3f7" stroke-width="1.5"></line>
+        <line x1="360" y1="295" x2="470" y2="235" stroke="#4fc3f7" stroke-width="1.5"></line>
+        <rect x="470" y="170" width="260" height="90" rx="8" fill="#101e30" stroke="#4fc3f7" stroke-width="1.8"></rect>
+        <text x="600" y="198" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">kubelet: min(pod, node)</text>
+        <text x="600" y="218" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">512 &lt; 4096 → 512 enforced</text>
+        <text x="600" y="238" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">needs gate on apiserver + kubelet</text>
+        <line x1="730" y1="215" x2="830" y2="215" stroke="#4fc3f7" stroke-width="1.5"></line>
+        <rect x="830" y="150" width="310" height="130" rx="8" fill="#101e30" stroke="#4fc3f7" stroke-width="1.8"></rect>
+        <text x="985" y="178" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">Pod-level cgroup (v2 only)</text>
+        <text x="985" y="198" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">pids.max = 512</text>
+        <text x="985" y="218" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">shared by ALL containers in the Pod</text>
+        <text x="985" y="238" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">set on the Pod cgroup, not per container</text>
+        <rect x="470" y="340" width="260" height="80" rx="8" fill="#101e30" stroke="#e06c6c" stroke-width="1.8"></rect>
+        <text x="600" y="368" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">Request above node cap?</text>
+        <text x="600" y="388" text-anchor="middle" fill="#f2b3b3" font-family="JetBrains Mono, monospace" font-size="8">capped; PIDLimitCapped warning event</text>
+        <line x1="600" y1="260" x2="600" y2="340" stroke="#e06c6c" stroke-width="1.3" stroke-dasharray="4 3"></line>
+        <text x="600" y="455" text-anchor="middle" fill="#38546f" font-family="JetBrains Mono, monospace" font-size="9">cgroup v1 or Windows nodes reject the Pod · cgroupsPerQOS: false silently skips enforcement</text>
+      </svg>
+    </figure>
+
+    <article class="article-content">
+
+      <p>
+        Kubernetes v1.38 ships a small alpha feature with an outsized security argument behind it: per-Pod PID
+        limits. Since v1.14 the kubelet's <code>podPidsLimit</code> has capped the number of processes for every
+        Pod on a node with a single value. KEP-6063 lets an individual Pod set its own ceiling, using a new
+        Pod-level field. The Kubernetes blog announced it on December 23rd, 2026, and it is disabled by default.
+      </p>
+
+      <h2>The problem: one number for every Pod</h2>
+
+      <p>
+        A node has a finite pool of PIDs shared by all Pods and system daemons. A single node-wide cap forces a
+        trade-off. Infrastructure Pods such as log collectors and service mesh proxies legitimately need a
+        generous limit, but raising <code>podPidsLimit</code> for them loosens it for everything else, including
+        untrusted workloads like AI agent sandboxes and CI runners. Lowering it to contain those untrusted Pods
+        can starve the infrastructure Pods instead. Per-Pod granularity removes the dilemma.
+      </p>
+
+      <h2>How it works</h2>
+
+      <p>
+        The limit goes in the Pod-level <code>spec.resources.limits</code> map under a <code>pids</code> key.
+        The feature gate is <code>PerPodPIDLimit</code> (alpha) and must be enabled on both the kube-apiserver
+        and the kubelet.
+      </p>
+
+      <pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: agent-sandbox
+spec:
+  resources:
+    limits:
+      pids: "512"
+  containers:
+  - name: agent
+    image: sandbox-agent:latest</code></pre>
+
+      <p>
+        The kubelet writes the value to <code>pids.max</code> in the <strong>Pod-level</strong> cgroup, not in
+        each container's cgroup, so every container in the Pod draws from one shared PID pool. When the node has
+        a positive <code>podPidsLimit</code>, the effective limit is the lower of the two values. If the
+        node's value is <code>-1</code> (no node limit), the Pod's value applies directly. A Pod can therefore
+        only tighten the node policy, never loosen it. When the request exceeds the node cap, the kubelet applies
+        the node cap and emits a <code>PIDLimitCapped</code> warning event:
+      </p>
+
+      <pre><code>kubectl get events \
+  --field-selector involvedObject.name=agent-sandbox,reason=PIDLimitCapped</code></pre>
+
+      <h3>Valid range and validation</h3>
+
+      <ul>
+        <li>Values must be integers from <strong>128 to 16384</strong>. The lower bound reflects measured PID usage of multi-container Pods with exec probes and PreStop hooks.</li>
+        <li>You cannot set <code>pids</code> in a container's <code>resources</code>, and <code>requests.pids</code> is not allowed.</li>
+        <li>If a workload needs more than 16384 PIDs, per-Pod limits can't be used; rely on the node-level <code>podPidsLimit</code>.</li>
+      </ul>
+
+      <h2>Alpha caveats worth knowing before you test</h2>
+
+      <ul>
+        <li><strong>cgroup v2 on Linux only.</strong> The kubelet rejects Pods that set a PID limit on cgroup v1 and Windows nodes. The scheduler checks only that the node declares the feature gate, not the cgroup version, so in a mixed fleet a Pod can be placed and then rejected.</li>
+        <li><strong>Silent non-enforcement.</strong> With <code>cgroupsPerQOS: false</code> the kubelet creates no Pod-level cgroups, so the limit is not enforced even though the Pod is admitted and runs.</li>
+        <li><strong>No LimitRange support yet.</strong> Admission webhooks or ValidatingAdmissionPolicies can enforce defaults or ceilings in the meantime.</li>
+        <li><strong>No status reporting.</strong> <code>status.resources</code> doesn't show the enacted limit; verify on the node by reading <code>pids.max</code> from the Pod's cgroup.</li>
+        <li><strong>Rollback is not gentle.</strong> If you disable the gate and restart the kubelet, Pods carrying <code>limits.pids</code> are rejected and marked Failed.</li>
+      </ul>
+
+      <div class="callout">
+        <p><strong>During a rolling upgrade,</strong> if the gate is enabled on only some nodes, the scheduler uses
+        Node Declared Features (on by default) to place PID-limited Pods only on nodes that have the gate on.
+        It will not catch a node still on cgroup v1, so audit the cgroup version of any node pool you intend to target.</p>
+      </div>
+
+      <h2>Where it fits</h2>
+
+      <p>
+        The obvious use is multi-tenant or agentic platforms: give each sandbox Pod a tight, explicit ceiling so a
+        runaway fork loop exhausts its own budget instead of the node's PID table, while leaving your
+        infrastructure Pods on a more generous node default. It's alpha, so treat it as something to trial on a
+        non-production node pool and give feedback to SIG Node (#sig-node on Kubernetes Slack, or the
+        <code>sig/node</code> label on GitHub), not as a control to build compliance on yet.
+      </p>
+
+      <div class="ref-block">
+        <strong>Further reading:</strong><br><br>
+        <a href="https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/" target="_blank" rel="noopener">Kubernetes v1.38: Per-Pod PID Limits in Alpha — Kubernetes Blog</a><br>
+        <a href="https://kubernetes.io/docs/tasks/configure-pod-container/assign-pod-pid-limit/" target="_blank" rel="noopener">Assign a PID Limit to a Pod — Kubernetes Docs</a><br>
+        <a href="https://www.kubernetes.dev/resources/keps/6063/" target="_blank" rel="noopener">KEP-6063: Per-Pod PID Limit</a>
+      </div>
+
+    </article>
+  </div>
+
+  <footer>
+    <span class="mono">&copy; <span id="year"></span> Roman Rabodzei &nbsp;·&nbsp; <a href="../index.html#blog" style="color: var(--accent);">← back to blog</a></span>
+  </footer>
+
+  <script>
+    const html = document.documentElement;
+    function applyTheme(t) { html.setAttribute('data-theme', t); localStorage.setItem('theme', t); }
+    const saved = localStorage.getItem('theme') || 'dark';
+    applyTheme(saved);
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+    const shareBtn = document.getElementById('shareBtn');
+    shareBtn.addEventListener('click', async () => {
+      const shareData = { title: document.title, url: location.href };
+      if (navigator.share) {
+        try { await navigator.share(shareData); shareBtn.classList.add('copied'); setTimeout(() => shareBtn.classList.remove('copied'), 1500); } catch (e) {}
+        return;
+      }
+      try { await navigator.clipboard.writeText(location.href); shareBtn.classList.add('copied'); setTimeout(() => shareBtn.classList.remove('copied'), 1500); } catch (e) {}
+    });
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>

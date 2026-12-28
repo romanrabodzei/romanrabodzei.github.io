@@ -1454,6 +1454,7 @@
           <h3>📝 Latest Posts</h3>
           <p>Notes on Azure, Kubernetes, and DevOps in practice.</p>
           <ul class="latest-posts-list mono">
+            <li><a href="blog/per-pod-pid-limits-kubernetes-v138.html"><span class="accent">&gt;</span> Per-Pod PID Limits in Kubernetes v1.38: Fork-Bomb Containment Without Starving Infra Pods</a></li>
             <li><a href="blog/psi-cpu-pressure-vs-utilization.html"><span class="accent">&gt;</span> CPU Is Busy, But Is Anything Waiting? Using PSI to Diagnose Kubernetes Contention</a></li>
             <li><a href="blog/dra-partitionable-devices-gpu-slicing.html"><span class="accent">&gt;</span> GPU Slicing Goes Stable: DRA Partitionable Devices in Kubernetes v1.38</a></li>
             <li><a href="blog/kube-proxy-ipvs-removal-nftables.html"><span class="accent">&gt;</span> Kubernetes Is Removing the IPVS Proxy Mode: What to Do Before v1.40</a></li>
@@ -1907,6 +1908,13 @@
         <p>Thoughts on Azure, Kubernetes, DevOps patterns, cloud security, and AI.</p>
       </div>
       <div class="blog-list">
+        <a class="blog-item" href="blog/per-pod-pid-limits-kubernetes-v138.html">
+          <div>
+            <div class="blog-item-title">Per-Pod PID Limits in Kubernetes v1.38: Fork-Bomb Containment Without Starving Infra Pods</div>
+            <div class="blog-item-desc">Kubernetes v1.38 adds an alpha per-Pod PID limit (KEP-6063, PerPodPIDLimit gate). Set spec.resources.limits.pids from 128 to 16384; the kubelet enforces the lower of the Pod and node podPidsLimit values on cgroup v2 nodes. What it solves and the alpha caveats.</div>
+          </div>
+          <div class="blog-item-date">Dec 2026</div>
+        </a>
         <a class="blog-item" href="blog/psi-cpu-pressure-vs-utilization.html">
           <div>
             <div class="blog-item-title">CPU Is Busy, But Is Anything Waiting? Using PSI to Diagnose Kubernetes Contention</div>

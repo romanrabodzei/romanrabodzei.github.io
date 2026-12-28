@@ -6,7 +6,14 @@
     <atom:link href="https://romanrabodzei.github.io/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on Azure, Kubernetes, DevOps, and AI in practice.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 25 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Per-Pod PID Limits in Kubernetes v1.38: Fork-Bomb Containment Without Starving Infra Pods</title>
+      <link>https://romanrabodzei.github.io/blog/per-pod-pid-limits-kubernetes-v138.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/per-pod-pid-limits-kubernetes-v138.html</guid>
+      <description>Kubernetes v1.38 adds an alpha per-Pod PID limit (KEP-6063, PerPodPIDLimit gate). Set spec.resources.limits.pids from 128 to 16384; the kubelet enforces the lower of the Pod and node podPidsLimit values on cgroup v2 nodes. What it solves and the alpha caveats.</description>
+      <pubDate>Mon, 28 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>CPU Is Busy, But Is Anything Waiting? Using PSI to Diagnose Kubernetes Contention</title>
       <link>https://romanrabodzei.github.io/blog/psi-cpu-pressure-vs-utilization.html</link>
