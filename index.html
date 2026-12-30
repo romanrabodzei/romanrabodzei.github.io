@@ -1454,6 +1454,7 @@
           <h3>📝 Latest Posts</h3>
           <p>Notes on Azure, Kubernetes, and DevOps in practice.</p>
           <ul class="latest-posts-list mono">
+            <li><a href="blog/seccomp-profiles-oci-registries-kubernetes-v138.html"><span class="accent">&gt;</span> Seccomp Profiles from OCI Registries in Kubernetes v1.38: Pull, Pin by Digest, Never Loosen</a></li>
             <li><a href="blog/per-pod-pid-limits-kubernetes-v138.html"><span class="accent">&gt;</span> Per-Pod PID Limits in Kubernetes v1.38: Fork-Bomb Containment Without Starving Infra Pods</a></li>
             <li><a href="blog/psi-cpu-pressure-vs-utilization.html"><span class="accent">&gt;</span> CPU Is Busy, But Is Anything Waiting? Using PSI to Diagnose Kubernetes Contention</a></li>
             <li><a href="blog/dra-partitionable-devices-gpu-slicing.html"><span class="accent">&gt;</span> GPU Slicing Goes Stable: DRA Partitionable Devices in Kubernetes v1.38</a></li>
@@ -1908,6 +1909,13 @@
         <p>Thoughts on Azure, Kubernetes, DevOps patterns, cloud security, and AI.</p>
       </div>
       <div class="blog-list">
+        <a class="blog-item" href="blog/seccomp-profiles-oci-registries-kubernetes-v138.html">
+          <div>
+            <div class="blog-item-title">Seccomp Profiles from OCI Registries in Kubernetes v1.38: Pull, Pin by Digest, Never Loosen</div>
+            <div class="blog-item-desc">Kubernetes v1.38 adds an alpha SecurityProfileOCI feature gate: a Pod can pull its seccomp profile from an OCI registry, pinned by digest, and the runtime intersects it with a base profile so it can only tighten. Requirements, YAML, and the alpha limitations.</div>
+          </div>
+          <div class="blog-item-date">Dec 2026</div>
+        </a>
         <a class="blog-item" href="blog/per-pod-pid-limits-kubernetes-v138.html">
           <div>
             <div class="blog-item-title">Per-Pod PID Limits in Kubernetes v1.38: Fork-Bomb Containment Without Starving Infra Pods</div>
