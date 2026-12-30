@@ -8,6 +8,13 @@
     <language>en-us</language>
     <lastBuildDate>Wed, 30 Dec 2026 12:00:00 GMT</lastBuildDate>
     <item>
+      <title>AB-100: Microsoft Certified Agentic AI Business Solutions Architect Expert</title>
+      <link>https://romanrabodzei.github.io/blog/ab-100-agentic-ai-business-solutions-architect.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/ab-100-agentic-ai-business-solutions-architect.html</guid>
+      <description>What AB-100 actually tests — planning, designing, and deploying agentic AI business solutions across Copilot Studio, Azure AI Foundry, Dynamics 365, and Power Platform — and why its prerequisite list is wider than any other Expert exam.</description>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>Seccomp Profiles from OCI Registries in Kubernetes v1.38: Pull, Pin by Digest, Never Loosen</title>
       <link>https://romanrabodzei.github.io/blog/seccomp-profiles-oci-registries-kubernetes-v138.html</link>
       <guid isPermaLink="true">https://romanrabodzei.github.io/blog/seccomp-profiles-oci-registries-kubernetes-v138.html</guid>

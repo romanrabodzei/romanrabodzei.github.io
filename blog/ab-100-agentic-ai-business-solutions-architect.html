@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AB-100: Microsoft Certified Agentic AI Business Solutions Architect Expert — Roman Rabodzei</title>
+  <meta name="description" content="What AB-100 actually tests — planning, designing, and deploying agentic AI business solutions across Copilot Studio, Azure AI Foundry, Dynamics 365, and Power Platform — and why the prerequisite list is wider than any other Expert exam.">
+  <link rel="canonical" href="https://romanrabodzei.github.io/blog/ab-100-agentic-ai-business-solutions-architect.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://romanrabodzei.github.io/blog/ab-100-agentic-ai-business-solutions-architect.html">
+  <meta property="og:title" content="AB-100: Microsoft Certified Agentic AI Business Solutions Architect Expert">
+  <meta property="og:description" content="What AB-100 actually tests — planning, designing, and deploying agentic AI business solutions across Copilot Studio, Azure AI Foundry, Dynamics 365, and Power Platform — and why the prerequisite list is wider than any other Expert exam.">
+  <meta property="og:image" content="https://romanrabodzei.github.io/images/ab-100-agentic-ai-business-solutions-architect.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AB-100: Microsoft Certified Agentic AI Business Solutions Architect Expert">
+  <meta name="twitter:description" content="What AB-100 actually tests — planning, designing, and deploying agentic AI business solutions across Copilot Studio, Azure AI Foundry, Dynamics 365, and Power Platform — and why the prerequisite list is wider than any other Expert exam.">
+  <meta name="twitter:image" content="https://romanrabodzei.github.io/images/ab-100-agentic-ai-business-solutions-architect.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f5f7; --surface: #ffffff; --surface2: #f5f5f7; --border: #d2d2d7;
+      --text: #1d1d1f; --muted: #6e6e73; --accent: #0071e3; --accent-dim: rgba(0, 113, 227, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #000000; --surface: #1c1c1e; --surface2: #2c2c2e; --border: #38383a;
+      --text: #f5f5f7; --muted: #98989d; --accent: #0a84ff; --accent-dim: rgba(10, 132, 255, 0.14);
+    }
+    html { scroll-behavior: smooth; background: var(--bg); overflow-x: hidden; }
+    body {
+      position: relative; z-index: 0; overflow-x: hidden; max-width: 100vw;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; transition: background .2s, color .2s;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(0,113,227,0.16) 0%, transparent 42%),
+        radial-gradient(circle at 80% 12%, rgba(94,190,255,0.12) 0%, transparent 38%),
+        radial-gradient(circle at 65% 85%, rgba(0,113,227,0.10) 0%, transparent 45%);
+      filter: blur(90px); z-index: -2; pointer-events: none;
+    }
+    [data-theme="dark"] body::before {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(10,132,255,0.32) 0%, transparent 42%),
+        radial-gradient(circle at 80% 12%, rgba(94,92,230,0.22) 0%, transparent 38%),
+        radial-gradient(circle at 65% 85%, rgba(10,132,255,0.18) 0%, transparent 45%);
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 28px 28px; opacity: .5;
+      -webkit-mask-image: radial-gradient(ellipse 70% 70% at 20% 35%, black 0%, transparent 72%);
+      mask-image: radial-gradient(ellipse 70% 70% at 20% 35%, black 0%, transparent 72%);
+      z-index: -1; pointer-events: none;
+    }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace; }
+    a { color: inherit; }
+    nav {
+      position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid var(--border);
+      padding: .7rem 1.5rem; display: flex; align-items: center; justify-content: flex-end; gap: 1rem;
+    }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .back-link { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: var(--muted); text-decoration: none; transition: color .15s; }
+    @media (hover: hover) { .back-link:hover { color: var(--accent); } }
+    .theme-toggle {
+      display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; flex-shrink: 0;
+      border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      cursor: pointer; transition: border-color .15s, color .15s, background .15s;
+    }
+    @media (hover: hover) { .theme-toggle:hover { border-color: var(--accent); color: var(--accent); } }
+    .theme-toggle svg { width: 15px; height: 15px; }
+    .theme-toggle .icon-moon { display: none; }
+    [data-theme="dark"] .theme-toggle .icon-sun  { display: none; }
+    [data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+    .theme-toggle .icon-copied { display: none; }
+    .theme-toggle.copied .icon-share  { display: none; }
+    .theme-toggle.copied .icon-copied { display: block; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 1.5rem; }
+    .article-header { padding: 3rem 0 2.5rem; border-bottom: 1px solid var(--border); margin-bottom: 2.5rem; }
+    .article-label { font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted); margin-bottom: .75rem; }
+    .article-title { font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
+    .article-title .accent { color: var(--accent); }
+    .article-meta {
+      display: flex; flex-wrap: wrap; gap: .75rem; font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; color: var(--muted); margin-bottom: 1.25rem;
+    }
+    .article-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .article-tags span {
+      font-family: 'JetBrains Mono', monospace; font-size: .68rem; padding: .15rem .5rem;
+      border-radius: 4px; border: 1px solid var(--border); color: var(--muted); background: var(--surface);
+    }
+    .article-hero { margin-bottom: 2.5rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+    .article-hero svg { display: block; width: 100%; height: auto; }
+    .article-content { padding-bottom: 4rem; }
+    .article-content p { font-size: .975rem; line-height: 1.85; color: var(--text); margin-bottom: 1.35rem; text-align: justify; }
+    .article-content h2 { font-size: 1.2rem; font-weight: 600; margin: 2.25rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border); }
+    .article-content h3 { font-size: 1rem; font-weight: 600; margin: 1.75rem 0 .6rem; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+    .article-content ul, .article-content ol { margin: .75rem 0 1.35rem 1.5rem; display: flex; flex-direction: column; gap: .45rem; }
+    .article-content li { font-size: .975rem; line-height: 1.75; color: var(--text); }
+    .article-content strong { color: var(--text); }
+    .article-content a { color: var(--accent); text-decoration: none; }
+    .article-content a:hover { text-decoration: underline; }
+    .article-content code {
+      font-family: 'JetBrains Mono', monospace; font-size: .85em; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 3px; padding: .1em .35em; color: var(--accent);
+    }
+    .callout { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
+    .callout p { margin-bottom: 0; }
+    .ref-block {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem;
+      margin: 2.5rem 0 1rem; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted);
+    }
+    .ref-block a { color: var(--accent); }
+    footer {
+      position: relative; z-index: 1; background: var(--bg); border-top: 1px solid var(--border);
+      padding: 1.5rem; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .article-header > *,
+      .article-hero,
+      .article-content > * {
+        animation: article-entrance .6s cubic-bezier(.2, .65, .3, 1) backwards;
+      }
+
+      .article-header > :nth-child(2) { animation-delay: .1s; }
+      .article-header > :nth-child(3) { animation-delay: .2s; }
+      .article-header > :nth-child(4) { animation-delay: .3s; }
+      .article-hero { animation-delay: .4s; }
+      .article-content > * { animation-delay: .5s; }
+      .article-content > :nth-child(2) { animation-delay: .56s; }
+      .article-content > :nth-child(3) { animation-delay: .62s; }
+      .article-content > :nth-child(4) { animation-delay: .68s; }
+      .article-content > :nth-child(n+5) { animation-delay: .74s; }
+
+      @keyframes article-entrance {
+        from { opacity: 0; transform: translateY(14px); }
+      }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .article-hero, .callout, .ref-block, .article-content pre {
+        transition: transform .2s ease, box-shadow .2s ease;
+      }
+
+      .article-hero:hover, .article-hero:focus-within,
+      .callout:hover, .callout:focus-within,
+      .ref-block:hover, .ref-block:focus-within,
+      .article-content pre:hover, .article-content pre:focus-within {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(0, 113, 227, .12);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      body, .back-link, .theme-toggle { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-right">
+      <a class="back-link mono" href="../index.html#blog">← back to blog</a>
+      <button class="theme-toggle" id="shareBtn" title="Share this post" aria-label="Share this post">
+        <svg class="icon-share" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        <svg class="icon-copied" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="article-header">
+      <p class="article-label mono">&gt; blog.post()</p>
+      <h1 class="article-title">AB-100: <span class="accent">Microsoft Certified Agentic AI Business Solutions Architect Expert</span></h1>
+      <div class="article-meta">
+        <span>Roman Rabodzei</span>
+        <span>·</span>
+        <span>Dec 2026</span>
+        <span>·</span>
+        <span>~8 min read</span>
+      </div>
+      <div class="article-tags">
+        <span>Microsoft Certifications</span>
+        <span>Agentic AI</span>
+        <span>Copilot Studio</span>
+        <span>Azure AI Foundry</span>
+        <span>Power Platform</span>
+      </div>
+    </header>
+
+    <figure class="article-hero" aria-label="Illustration of the AB-100 exam's three skill domains — Plan, Design, and Deploy AI-powered business solutions — surrounding a central agentic business-solutions architecture spanning Copilot Studio, Azure AI Foundry, Dynamics 365, and Power Platform">
+      <svg viewBox="0 0 1200 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of the AB-100 exam's three weighted domains: Plan at 35 to 40 percent, Design at 30 to 35 percent, and Deploy at 20 to 25 percent, surrounding a central business-solution architecture built on Copilot Studio, Azure AI Foundry, Dynamics 365, and Power Platform">
+        <rect width="1200" height="500" fill="#06090f"></rect>
+        <g fill="#dce8f4" opacity=".35">
+          <circle cx="70" cy="60" r="1.3"></circle>
+          <circle cx="1130" cy="70" r="1.1"></circle>
+        </g>
+
+        <rect x="440" y="205" width="320" height="90" rx="10" fill="#101e30" stroke="#4fc3f7" stroke-width="2.2"></rect>
+        <text x="600" y="238" text-anchor="middle" fill="#4fc3f7" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">agentic business solution</text>
+        <text x="600" y="256" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">Copilot Studio · Foundry · D365 · Power Platform</text>
+        <text x="600" y="274" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">AB-100</text>
+
+        <rect x="60" y="60" width="280" height="90" rx="8" fill="#101e30" stroke="#4fc3f7" stroke-width="2"></rect>
+        <text x="200" y="95" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">Plan</text>
+        <text x="200" y="113" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">ROI analysis, adoption strategy, governance</text>
+        <text x="200" y="131" text-anchor="middle" fill="#4fc3f7" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">35–40%</text>
+
+        <rect x="860" y="60" width="280" height="90" rx="8" fill="#101e30" stroke="#38546f" stroke-width="1.6"></rect>
+        <text x="1000" y="95" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">Design</text>
+        <text x="1000" y="113" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">multi-agent orchestration, A2A, MCP, data design</text>
+        <text x="1000" y="131" text-anchor="middle" fill="#4fc3f7" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">30–35%</text>
+
+        <rect x="460" y="360" width="280" height="90" rx="8" fill="#101e30" stroke="#38546f" stroke-width="1.6"></rect>
+        <text x="600" y="395" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">Deploy</text>
+        <text x="600" y="413" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">ALM strategy, environment strategy, rollout</text>
+        <text x="600" y="431" text-anchor="middle" fill="#4fc3f7" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">20–25%</text>
+
+        <line x1="340" y1="120" x2="440" y2="230" stroke="#4fc3f7" stroke-width="1.6" stroke-dasharray="4 5"></line>
+        <line x1="860" y1="120" x2="760" y2="230" stroke="#4fc3f7" stroke-width="1.4" stroke-dasharray="4 5"></line>
+        <line x1="600" y1="360" x2="600" y2="295" stroke="#4fc3f7" stroke-width="1.4" stroke-dasharray="4 5"></line>
+
+        <text x="600" y="475" text-anchor="middle" fill="#38546f" font-family="JetBrains Mono, monospace" font-size="11">the exam assumes you can already build an agent — it tests whether you can architect, fund, and roll one out</text>
+      </svg>
+    </figure>
+
+    <article class="article-content">
+
+      <p>
+        I passed AB-100 this month — <strong>Microsoft Certified: Agentic AI Business Solutions Architect
+        Expert</strong>. It's one of Microsoft's newest Expert-level credentials, and unlike most of the recent
+        AI wave, it isn't really about building agents. It's about everything a solo agent-builder usually
+        doesn't have to think about: funding the initiative, choosing the right adoption path, and getting an
+        agentic solution through a real organization's ALM and governance process. Here's what it actually
+        covers and why its prerequisite list looks nothing like a typical Expert exam's.
+      </p>
+
+      <h2>What AB-100 is and who it's for</h2>
+
+      <p>
+        Microsoft's own candidate profile describes AB-100 as being for "an accomplished solution architect with
+        expertise in designing and delivering AI-driven business solutions." That framing matters: this isn't
+        an AI-engineering exam like AI-500 or an agent-development exam like AI-103. It's a business-solution-
+        architecture exam that happens to be about agentic AI — the competencies listed include agentic-first
+        design and multi-agent orchestration alongside architecture strategy, ALM strategy, environment
+        strategy, and ROI analysis. The named tooling spans "core Dynamics 365 products, Microsoft Power
+        Platform, Microsoft Copilot Studio, Azure AI services, and Azure OpenAI," plus explicit proficiency with
+        agents built in Copilot Studio, via AI prompts, and in Azure AI Foundry. If AI-500 asks whether you can
+        run a fleet of agents in production, AB-100 asks whether you can justify building that fleet in the
+        first place, pick the right platform for it, and get the organization to actually adopt it.
+      </p>
+
+      <h2>What the exam actually covers</h2>
+
+      <p>
+        AB-100 is assessed across three domains, weighted more heavily toward planning than any comparable
+        Expert exam I've taken:
+      </p>
+
+      <h3>// Plan AI-powered business solutions (35–40%)</h3>
+      <p>
+        The heaviest domain by a wide margin — ROI analysis and business-case justification for agentic
+        initiatives, AI-adoption strategy, responsible-AI and governance planning, and choosing where an agentic
+        capability belongs across Dynamics 365, Power Platform, Copilot Studio, and Azure AI Foundry before any
+        design work starts. This domain is where the exam checks you can make the business case stick, not just
+        describe the technology.
+      </p>
+
+      <h3>// Design AI-powered business solutions (30–35%)</h3>
+      <p>
+        Designing multi-agent orchestrated solutions, working with open protocols — <strong>Agent2Agent
+        (A2A)</strong> and the <strong>Model Context Protocol (MCP)</strong> — and data and integration design
+        across the Microsoft business-application stack. This is the domain closest to hands-on architecture:
+        deciding how agents built in different tools (Copilot Studio, Foundry, Power Platform) talk to each
+        other and to existing line-of-business data.
+      </p>
+
+      <h3>// Deploy AI-powered business solutions (20–25%)</h3>
+      <p>
+        ALM strategy and environment strategy for agentic solutions specifically — rollout sequencing, and the
+        operational side of taking a designed solution into a live business environment without breaking the
+        governance model you planned for in the first domain.
+      </p>
+
+      <div class="callout">
+        <p><strong>What's missing versus a typical Expert exam:</strong> there is no implementation-detail
+        domain the way AI-500 has "Develop multi-agent solutions in Azure" weighted at 30–35%. AB-100 doesn't
+        test whether you can write the orchestration code — it tests whether you can plan, justify, and govern
+        the system someone else (or you, wearing a different hat) will build. The skills-measured page didn't
+        publish its full bullet list at the time I sat the exam, so budget time to work from the study guide and
+        hands-on platform experience rather than a tidy published checklist.</p>
+      </div>
+
+      <h2>The prerequisite is unusually wide</h2>
+
+      <p>
+        Every other Expert exam I've taken has one specific prerequisite credential. AB-100 doesn't — you need
+        AB-100 itself plus <strong>at least one</strong> of fifteen listed Associate-level certifications,
+        spanning both the Power Platform/Dynamics 365 world and the Azure AI world: MB-280, PL-200, MB-330,
+        PL-400, MB-230, MB-310, MB-500, MB-800, MB-820, AI-300, AI-103, AB-620, AB-210, AB-410, and AB-250.
+        That breadth is the clearest signal of who this credential actually targets: not AI engineers moving up,
+        but Power Platform or Dynamics 365 functional/solution architects extending into agentic AI, or Azure AI
+        specialists extending into the business-application side. Whichever Associate credential you already
+        hold almost certainly qualifies you to sit this one.
+      </p>
+
+      <p>
+        Passing score is 700, same as the rest of the current exam wave. The exam ships in English first, with
+        Arabic (Saudi Arabia), Japanese, Simplified and Traditional Chinese, Korean, German, French, Indonesian,
+        Italian, Brazilian Portuguese, Russian, and Spanish following. Microsoft has already scheduled the next
+        English content refresh for January 11, 2027, with localized versions roughly eight weeks behind — worth
+        knowing if you're timing a retake or a first attempt around that date.
+      </p>
+
+      <h2>Why I took it</h2>
+
+      <p>
+        I'd already built and secured individual agents and multi-agent systems through the Associate and
+        AI-500-level work. The gap I kept running into in real engagements wasn't technical — it was upstream of
+        the build: which business problem actually justifies an agentic solution instead of a simpler
+        automation, which Microsoft surface (Copilot Studio vs. Foundry vs. a Power Platform flow) is the right
+        starting point for a given team, and how to sequence rollout so governance and ALM don't become an
+        afterthought discovered during a security review. AB-100 is explicitly built around that layer of
+        decision-making, which made it a natural next step after AI-500 rather than a repeat of the same
+        material from a different angle.
+      </p>
+
+      <h2>How I prepped</h2>
+
+      <ul>
+        <li>Read the <strong>candidate profile and competency list</strong> on the exam page first, since the
+        domain weightings make clear this is a planning-heavy exam — I didn't want to over-invest in
+        implementation detail that only accounts for the smallest domain.</li>
+        <li>Reviewed <strong>Copilot Studio and Azure AI Foundry agent-building flows side by side</strong>,
+        specifically to understand when each is the right starting point for a business-solution design, rather
+        than treating them as interchangeable.</li>
+        <li>Went through the <strong>Agent2Agent (A2A) and MCP</strong> documentation again with a
+        business-integration lens — the Design domain tests these as data/integration design decisions, not
+        just protocol trivia.</li>
+        <li>Worked through existing <strong>ALM and environment-strategy guidance</strong> for Power Platform and
+        Dynamics 365 solutions, since the Deploy domain assumes you already know standard ALM practice and is
+        testing how agentic solutions change it, not ALM from first principles.</li>
+        <li>Used the <strong>AI Skills Navigator practice assessment</strong> and the official study guide as
+        the two primary sources, since published third-party material for this exam is still thin.</li>
+      </ul>
+
+      <h2>Practical takeaways</h2>
+
+      <p>
+        If you're deciding whether this exam is for you: AB-100 is not the next step after AI-500 if what you
+        want is deeper implementation expertise — for that, AI-500 and hands-on Foundry work are still the
+        better investment. AB-100 is the right exam if your actual job involves deciding whether an agentic
+        solution is justified, which Microsoft surface it should be built on, and how it gets adopted and
+        governed across a real organization. The wide prerequisite list reflects that — Microsoft built this as
+        a convergence point for Power Platform/Dynamics architects and Azure AI specialists alike, not as a
+        narrow continuation of one track.
+      </p>
+      <p>
+        More broadly, a 35–40% weighting on planning alone is a useful signal about where Microsoft sees the
+        actual bottleneck in agentic AI adoption right now — not writing the orchestration code, but making the
+        business case, choosing the right platform, and governing the rollout well enough that the technical
+        work doesn't get undone by a failed adoption effort.
+      </p>
+
+      <div class="ref-block">
+        <strong>Further reading:</strong><br><br>
+        <a href="https://learn.microsoft.com/en-us/credentials/certifications/exams/ab-100/" target="_blank" rel="noopener">Exam AB-100: Agentic AI Business Solutions Architect — Microsoft Learn</a> ·
+        <a href="https://learn.microsoft.com/en-us/credentials/certifications/agentic-ai-business-solutions-architect/" target="_blank" rel="noopener">Microsoft Certified: Agentic AI Business Solutions Architect Expert — Microsoft Learn</a>
+      </div>
+
+    </article>
+  </div>
+
+  <footer>
+    <span class="mono">&copy; <span id="year"></span> Roman Rabodzei &nbsp;·&nbsp; <a href="../index.html#blog" style="color: var(--accent);">← back to blog</a></span>
+  </footer>
+
+  <script>
+    const html = document.documentElement;
+    function applyTheme(t) { html.setAttribute('data-theme', t); localStorage.setItem('theme', t); }
+    const saved = localStorage.getItem('theme') || 'dark';
+    applyTheme(saved);
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+    const shareBtn = document.getElementById('shareBtn');
+    shareBtn.addEventListener('click', async () => {
+      const shareData = { title: document.title, url: location.href };
+      if (navigator.share) {
+        try { await navigator.share(shareData); shareBtn.classList.add('copied'); setTimeout(() => shareBtn.classList.remove('copied'), 1500); } catch (e) {}
+        return;
+      }
+      try { await navigator.clipboard.writeText(location.href); shareBtn.classList.add('copied'); setTimeout(() => shareBtn.classList.remove('copied'), 1500); } catch (e) {}
+    });
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>
