@@ -6,7 +6,14 @@
     <atom:link href="https://romanrabodzei.github.io/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on Azure, Kubernetes, DevOps, and AI in practice.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 30 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Did the Drain Finish? Node Drain Conditions in Kubernetes v1.38</title>
+      <link>https://romanrabodzei.github.io/blog/kubectl-drain-node-conditions-kubernetes-v138.html</link>
+      <guid isPermaLink="true">https://romanrabodzei.github.io/blog/kubectl-drain-node-conditions-kubernetes-v138.html</guid>
+      <description>Kubernetes v1.38 adds an alpha way for kubectl drain to publish DrainInProgress and Drained node conditions, so dashboards and automation can tell whether a drain is ongoing or done. How to enable it, what Drained does and does not mean, and the RBAC catch.</description>
+      <pubDate>Fri, 01 Jan 2027 12:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>AB-100: Microsoft Certified Agentic AI Business Solutions Architect Expert</title>
       <link>https://romanrabodzei.github.io/blog/ab-100-agentic-ai-business-solutions-architect.html</link>

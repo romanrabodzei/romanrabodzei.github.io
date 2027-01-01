@@ -1455,11 +1455,12 @@
           <p>Notes on Azure, Kubernetes, and DevOps in practice.</p>
           <!-- Keep only the 5 newest posts active here; comment out older ones as new posts are added. -->
           <ul class="latest-posts-list mono">
+            <li><a href="blog/kubectl-drain-node-conditions-kubernetes-v138.html"><span class="accent">&gt;</span> Did the Drain Finish? Node Drain Conditions in Kubernetes v1.38</a></li>
             <li><a href="blog/ab-100-agentic-ai-business-solutions-architect.html"><span class="accent">&gt;</span> AB-100: Microsoft Certified Agentic AI Business Solutions Architect Expert</a></li>
             <li><a href="blog/seccomp-profiles-oci-registries-kubernetes-v138.html"><span class="accent">&gt;</span> Seccomp Profiles from OCI Registries in Kubernetes v1.38: Pull, Pin by Digest, Never Loosen</a></li>
             <li><a href="blog/per-pod-pid-limits-kubernetes-v138.html"><span class="accent">&gt;</span> Per-Pod PID Limits in Kubernetes v1.38: Fork-Bomb Containment Without Starving Infra Pods</a></li>
             <li><a href="blog/psi-cpu-pressure-vs-utilization.html"><span class="accent">&gt;</span> CPU Is Busy, But Is Anything Waiting? Using PSI to Diagnose Kubernetes Contention</a></li>
-            <li><a href="blog/dra-partitionable-devices-gpu-slicing.html"><span class="accent">&gt;</span> GPU Slicing Goes Stable: DRA Partitionable Devices in Kubernetes v1.38</a></li>
+            <!-- <li><a href="blog/dra-partitionable-devices-gpu-slicing.html"><span class="accent">&gt;</span> GPU Slicing Goes Stable: DRA Partitionable Devices in Kubernetes v1.38</a></li> -->
             <!-- <li><a href="blog/kube-proxy-ipvs-removal-nftables.html"><span class="accent">&gt;</span> Kubernetes Is Removing the IPVS Proxy Mode: What to Do Before v1.40</a></li> -->
             <!-- <li><a href="blog/kubernetes-cve-december-2026-apiserver-gc-token.html"><span class="accent">&gt;</span> Two Kubernetes CVEs You Should Already Have Patched</a></li> -->
             <!-- <li><a href="blog/github-copilot-programmatic-tool-calling.html"><span class="accent">&gt;</span> Programmatic Tool Calling in GitHub Copilot: Letting the Model Write the Orchestration</a></li> -->
@@ -1918,6 +1919,13 @@
         <p>Thoughts on Azure, Kubernetes, DevOps patterns, cloud security, and AI.</p>
       </div>
       <div class="blog-list">
+        <a class="blog-item" href="blog/kubectl-drain-node-conditions-kubernetes-v138.html">
+          <div>
+            <div class="blog-item-title">Did the Drain Finish? Node Drain Conditions in Kubernetes v1.38</div>
+            <div class="blog-item-desc">Kubernetes v1.38 adds an alpha way for kubectl drain to publish DrainInProgress and Drained node conditions, so dashboards and automation can tell whether a drain is ongoing or done. How to enable it, what Drained does and does not mean, and the RBAC catch.</div>
+          </div>
+          <div class="blog-item-date">Jan 2027</div>
+        </a>
         <a class="blog-item" href="blog/ab-100-agentic-ai-business-solutions-architect.html">
           <div>
             <div class="blog-item-title">AB-100: Microsoft Certified Agentic AI Business Solutions Architect Expert</div>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Did the Drain Finish? Node Drain Conditions in Kubernetes v1.38 — Roman Rabodzei</title>
+  <meta name="description" content="Kubernetes v1.38 adds an alpha way for kubectl drain to publish DrainInProgress and Drained node conditions, so dashboards and automation stop guessing whether a drain is ongoing or done. How to enable it, what Drained does and does not mean, and the RBAC catch.">
+  <link rel="canonical" href="https://romanrabodzei.github.io/blog/kubectl-drain-node-conditions-kubernetes-v138.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://romanrabodzei.github.io/blog/kubectl-drain-node-conditions-kubernetes-v138.html">
+  <meta property="og:title" content="Did the Drain Finish? Node Drain Conditions in Kubernetes v1.38">
+  <meta property="og:description" content="Kubernetes v1.38 adds an alpha way for kubectl drain to publish DrainInProgress and Drained node conditions, so dashboards and automation stop guessing whether a drain is ongoing or done. How to enable it, what Drained does and does not mean, and the RBAC catch.">
+  <meta property="og:image" content="https://romanrabodzei.github.io/images/kubectl-drain-node-conditions-kubernetes-v138.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Did the Drain Finish? Node Drain Conditions in Kubernetes v1.38">
+  <meta name="twitter:description" content="Kubernetes v1.38 adds an alpha way for kubectl drain to publish DrainInProgress and Drained node conditions, so dashboards and automation stop guessing whether a drain is ongoing or done. How to enable it, what Drained does and does not mean, and the RBAC catch.">
+  <meta name="twitter:image" content="https://romanrabodzei.github.io/images/kubectl-drain-node-conditions-kubernetes-v138.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f5f7; --surface: #ffffff; --surface2: #f5f5f7; --border: #d2d2d7;
+      --text: #1d1d1f; --muted: #6e6e73; --accent: #0071e3; --accent-dim: rgba(0, 113, 227, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #000000; --surface: #1c1c1e; --surface2: #2c2c2e; --border: #38383a;
+      --text: #f5f5f7; --muted: #98989d; --accent: #0a84ff; --accent-dim: rgba(10, 132, 255, 0.14);
+    }
+    html { scroll-behavior: smooth; background: var(--bg); overflow-x: hidden; }
+    body {
+      position: relative; z-index: 0; overflow-x: hidden; max-width: 100vw;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; transition: background .2s, color .2s;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(0,113,227,0.16) 0%, transparent 42%),
+        radial-gradient(circle at 80% 12%, rgba(94,190,255,0.12) 0%, transparent 38%),
+        radial-gradient(circle at 65% 85%, rgba(0,113,227,0.10) 0%, transparent 45%);
+      filter: blur(90px); z-index: -2; pointer-events: none;
+    }
+    [data-theme="dark"] body::before {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(10,132,255,0.32) 0%, transparent 42%),
+        radial-gradient(circle at 80% 12%, rgba(94,92,230,0.22) 0%, transparent 38%),
+        radial-gradient(circle at 65% 85%, rgba(10,132,255,0.18) 0%, transparent 45%);
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 28px 28px; opacity: .5;
+      -webkit-mask-image: radial-gradient(ellipse 70% 70% at 20% 35%, black 0%, transparent 72%);
+      mask-image: radial-gradient(ellipse 70% 70% at 20% 35%, black 0%, transparent 72%);
+      z-index: -1; pointer-events: none;
+    }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace; }
+    a { color: inherit; }
+    nav {
+      position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid var(--border);
+      padding: .7rem 1.5rem; display: flex; align-items: center; justify-content: flex-end; gap: 1rem;
+    }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .back-link { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: var(--muted); text-decoration: none; transition: color .15s; }
+    @media (hover: hover) { .back-link:hover { color: var(--accent); } }
+    .theme-toggle {
+      display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; flex-shrink: 0;
+      border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      cursor: pointer; transition: border-color .15s, color .15s, background .15s;
+    }
+    @media (hover: hover) { .theme-toggle:hover { border-color: var(--accent); color: var(--accent); } }
+    .theme-toggle svg { width: 15px; height: 15px; }
+    .theme-toggle .icon-moon { display: none; }
+    [data-theme="dark"] .theme-toggle .icon-sun  { display: none; }
+    [data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+    .theme-toggle .icon-copied { display: none; }
+    .theme-toggle.copied .icon-share  { display: none; }
+    .theme-toggle.copied .icon-copied { display: block; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 1.5rem; }
+    .article-header { padding: 3rem 0 2.5rem; border-bottom: 1px solid var(--border); margin-bottom: 2.5rem; }
+    .article-label { font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted); margin-bottom: .75rem; }
+    .article-title { font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
+    .article-title .accent { color: var(--accent); }
+    .article-meta {
+      display: flex; flex-wrap: wrap; gap: .75rem; font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; color: var(--muted); margin-bottom: 1.25rem;
+    }
+    .article-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .article-tags span {
+      font-family: 'JetBrains Mono', monospace; font-size: .68rem; padding: .15rem .5rem;
+      border-radius: 4px; border: 1px solid var(--border); color: var(--muted); background: var(--surface);
+    }
+    .article-hero { margin-bottom: 2.5rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+    .article-hero svg { display: block; width: 100%; height: auto; }
+    .article-content { padding-bottom: 4rem; }
+    .article-content p { font-size: .975rem; line-height: 1.85; color: var(--text); margin-bottom: 1.35rem; text-align: justify; }
+    .article-content h2 { font-size: 1.2rem; font-weight: 600; margin: 2.25rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border); }
+    .article-content h3 { font-size: 1rem; font-weight: 600; margin: 1.75rem 0 .6rem; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+    .article-content ul, .article-content ol { margin: .75rem 0 1.35rem 1.5rem; display: flex; flex-direction: column; gap: .45rem; }
+    .article-content li { font-size: .975rem; line-height: 1.75; color: var(--text); }
+    .article-content strong { color: var(--text); }
+    .article-content a { color: var(--accent); text-decoration: none; }
+    .article-content a:hover { text-decoration: underline; }
+    .article-content code {
+      font-family: 'JetBrains Mono', monospace; font-size: .85em; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 3px; padding: .1em .35em; color: var(--accent);
+    }
+    .callout { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
+    .callout p { margin-bottom: 0; }
+    .ref-block {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem;
+      margin: 2.5rem 0 1rem; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted);
+    }
+    .ref-block a { color: var(--accent); }
+    footer {
+      position: relative; z-index: 1; background: var(--bg); border-top: 1px solid var(--border);
+      padding: 1.5rem; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .article-header > *,
+      .article-hero,
+      .article-content > * {
+        animation: article-entrance .6s cubic-bezier(.2, .65, .3, 1) backwards;
+      }
+
+      .article-header > :nth-child(2) { animation-delay: .1s; }
+      .article-header > :nth-child(3) { animation-delay: .2s; }
+      .article-header > :nth-child(4) { animation-delay: .3s; }
+      .article-hero { animation-delay: .4s; }
+      .article-content > * { animation-delay: .5s; }
+      .article-content > :nth-child(2) { animation-delay: .56s; }
+      .article-content > :nth-child(3) { animation-delay: .62s; }
+      .article-content > :nth-child(4) { animation-delay: .68s; }
+      .article-content > :nth-child(n+5) { animation-delay: .74s; }
+
+      @keyframes article-entrance {
+        from { opacity: 0; transform: translateY(14px); }
+      }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .article-hero, .callout, .ref-block, .article-content pre {
+        transition: transform .2s ease, box-shadow .2s ease;
+      }
+
+      .article-hero:hover, .article-hero:focus-within,
+      .callout:hover, .callout:focus-within,
+      .ref-block:hover, .ref-block:focus-within,
+      .article-content pre:hover, .article-content pre:focus-within {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(0, 113, 227, .12);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      body, .back-link, .theme-toggle { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-right">
+      <a class="back-link mono" href="../index.html#blog">← back to blog</a>
+      <button class="theme-toggle" id="shareBtn" title="Share this post" aria-label="Share this post">
+        <svg class="icon-share" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        <svg class="icon-copied" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="article-header">
+      <p class="article-label mono">&gt; blog.post()</p>
+      <h1 class="article-title">Did the Drain Finish? <span class="accent">Node Drain Conditions in v1.38</span></h1>
+      <div class="article-meta">
+        <span>Roman Rabodzei</span>
+        <span>·</span>
+        <span>Jan 2027</span>
+        <span>·</span>
+        <span>~5 min read</span>
+      </div>
+      <div class="article-tags">
+        <span>Kubernetes</span>
+        <span>kubectl</span>
+        <span>Node Lifecycle</span>
+        <span>Operations</span>
+        <span>Alpha</span>
+      </div>
+    </header>
+
+    <figure class="article-hero" aria-label="Illustration of kubectl drain publishing node conditions: a drain starts (DrainInProgress=True, Drained=False), completes (DrainInProgress=False, Drained=True) or fails (both False), and kubectl uncordon clears both">
+      <svg viewBox="0 0 1200 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="State diagram of Kubernetes v1.38 node drain conditions: kubectl drain start sets DrainInProgress true and Drained false; success sets DrainInProgress false and Drained true; failure or timeout sets both false; kubectl uncordon sets both false with reason KubectlUncordoned">
+        <rect width="1200" height="500" fill="#06090f"></rect>
+        <text x="600" y="50" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="11">Node lifecycle conditions written by kubectl drain (alpha, KUBECTL_DRAIN_NODE_CONDITIONS=true)</text>
+        
+        <rect x="60" y="200" width="260" height="90" rx="8" fill="#101e30" stroke="#5a6b7c" stroke-width="1.8"></rect>
+        <text x="190" y="241" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">Node: cordoned / idle</text>
+        <text x="190" y="261" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">both conditions absent or False</text>
+
+        <line x1="320" y1="245" x2="430" y2="245" stroke="#4fc3f7" stroke-width="1.6"></line>
+        
+        <text x="375" y="232" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">drain starts</text>
+        
+        <rect x="430" y="180" width="300" height="130" rx="8" fill="#101e30" stroke="#4fc3f7" stroke-width="1.8"></rect>
+        <text x="580" y="241" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">DrainInProgress=True</text>
+        <text x="580" y="261" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">Drained=False</text>
+
+        <text x="580" y="285" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">reason: KubectlDrainStarted</text>
+        
+        <line x1="730" y1="215" x2="850" y2="130" stroke="#4fc3f7" stroke-width="1.6"></line>
+        
+        <line x1="730" y1="275" x2="850" y2="370" stroke="#e06c6c" stroke-width="1.6"></line>
+        
+        <rect x="850" y="80" width="290" height="100" rx="8" fill="#101e30" stroke="#4fc3f7" stroke-width="1.8"></rect>
+        <text x="995" y="126" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">DrainInProgress=False</text>
+        <text x="995" y="146" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">Drained=True</text>
+
+        <text x="995" y="168" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">reason: KubectlDrainCompleted</text>
+        
+        <rect x="850" y="320" width="290" height="100" rx="8" fill="#101e30" stroke="#e06c6c" stroke-width="1.8"></rect>
+        <text x="995" y="366" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">DrainInProgress=False</text>
+        <text x="995" y="386" text-anchor="middle" fill="#f2b3b3" font-family="JetBrains Mono, monospace" font-size="9">Drained=False</text>
+
+        <text x="995" y="408" text-anchor="middle" fill="#f2b3b3" font-family="JetBrains Mono, monospace" font-size="8">reason: KubectlDrainFailed (fail / timeout)</text>
+        
+        <text x="790" y="160" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">criteria met</text>
+        
+        <text x="790" y="345" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="9">fails</text>
+        
+        
+        
+        <text x="190" y="340" text-anchor="middle" fill="#dce8f4" font-family="JetBrains Mono, monospace" font-size="9">kubectl uncordon (same env var):</text>
+        <text x="190" y="356" text-anchor="middle" fill="#98989d" font-family="JetBrains Mono, monospace" font-size="8">both False, reason KubectlUncordoned</text>
+        
+        <text x="600" y="470" text-anchor="middle" fill="#38546f" font-family="JetBrains Mono, monospace" font-size="9">best effort: status patch needs RBAC on nodes/status; a crashed kubectl can leave a stale DrainInProgress=True</text>
+        
+      </svg>
+    </figure>
+
+    <article class="article-content">
+
+      <p>
+        Anyone who has run <code>kubectl drain</code> from a maintenance script knows the gap: the command prints
+        progress to your terminal, the node shows as cordoned and pods disappear, but nothing in the cluster says
+        "a drain is running on this node" or "the drain finished." Kubernetes v1.38, released December 16th,
+        adds an alpha answer. <code>kubectl drain</code> can now publish two Node conditions,
+        <code>DrainInProgress</code> and <code>Drained</code>, so other tools can read drain state straight from the
+        Node object. The Kubernetes blog covered it on December 31st.
+      </p>
+
+      <h2>Why a shared signal matters</h2>
+
+      <p>
+        Kubernetes already exposes plenty of node signals: the <code>Ready</code> condition, the
+        <code>unschedulable</code> field, taints, and pod state. None of them directly says an administrator is
+        draining the node, or that the drain criteria they chose have been met. Dashboards, maintenance controllers
+        and other automation currently have to reconstruct that context from several resources. The new conditions
+        are part of the wider Node lifecycle conditions effort (KEP-5683), which also defines
+        <code>MaintenancePlanned</code>, <code>MaintenanceInProgress</code> and
+        <code>GracefulNodeShutdownInProgress</code>.
+      </p>
+
+      <h2>Turning it on</h2>
+
+      <p>
+        In this alpha the behavior is off by default and is controlled on the client side by an environment
+        variable, with kubectl v1.38 or later:
+      </p>
+
+      <pre><code>KUBECTL_DRAIN_NODE_CONDITIONS=true kubectl drain &lt;node-name&gt;</code></pre>
+
+      <p>kubectl then moves the two conditions through these states:</p>
+
+      <ul>
+        <li><strong>Drain starts:</strong> <code>DrainInProgress=True</code>, <code>Drained=False</code>, reason <code>KubectlDrainStarted</code>.</li>
+        <li><strong>Criteria met:</strong> <code>DrainInProgress=False</code>, <code>Drained=True</code>, reason <code>KubectlDrainCompleted</code>.</li>
+        <li><strong>Failure or timeout:</strong> both <code>False</code>, reason <code>KubectlDrainFailed</code>.</li>
+        <li><strong>Uncordon:</strong> both <code>False</code>, reason <code>KubectlUncordoned</code>.</li>
+      </ul>
+
+      <p>You can read the result with a JSONPath query:</p>
+
+      <pre><code>kubectl get node &lt;node-name&gt; \
+  -o jsonpath='{range .status.conditions[?(@.type=="DrainInProgress" || @.type=="Drained")]}{.type}={.status} reason={.reason}{"\n"}{end}'
+
+DrainInProgress=False reason=KubectlDrainCompleted
+Drained=True reason=KubectlDrainCompleted</code></pre>
+
+      <p>
+        To clear the conditions when maintenance is over, run the uncordon with the same variable set:
+        <code>KUBECTL_DRAIN_NODE_CONDITIONS=true kubectl uncordon &lt;node-name&gt;</code>.
+      </p>
+
+      <div class="callout">
+        <p><strong>"Drained" is deliberately narrow.</strong> <code>Drained=True</code> means the criteria selected
+        by that particular <code>kubectl drain</code> invocation were met. It does not necessarily mean the node has
+        no pods, that another drain implementation would pick the same pods, or that the node is safe to terminate.
+        Treat it as an observation, not a permission to delete the VM.</p>
+      </div>
+
+      <h2>Operational catches</h2>
+
+      <ul>
+        <li><strong>RBAC.</strong> Conditions are written through the Node status subresource, so the user running
+        kubectl needs <code>patch</code> on <code>nodes/status</code>, separate from the permission to update the
+        Node when cordoning.</li>
+        <li><strong>Best effort.</strong> If the status update fails, kubectl prints a warning and keeps the original
+        result of the drain. A process or host failure can leave a stale <code>DrainInProgress=True</code>, so check
+        the condition timestamps before trusting it.</li>
+        <li><strong>Library consumers.</strong> Programs using the kubectl drain library don't publish conditions
+        automatically; they must configure the drain helper's <code>ConditionReporter</code>.</li>
+        <li><strong>Observation, not policy.</strong> The conditions don't change scheduling or eviction behavior.
+        What controllers do with them is left for future work.</li>
+      </ul>
+
+      <p>
+        If you run node upgrade pipelines or maintenance tooling, this is worth trying in a test cluster now:
+        add the variable to a non-production drain step and see whether your dashboards or gating logic can use
+        <code>Drained</code> instead of polling pods. Since it's alpha, don't build production gating on it yet.
+      </p>
+
+      <div class="ref-block">
+        <strong>Further reading:</strong><br><br>
+        <a href="https://kubernetes.io/blog/2026/12/31/kubernetes-v1-38-kubectl-drain-node-conditions/" target="_blank" rel="noopener">Kubernetes v1.38: Reporting Node Drain Progress — Kubernetes Blog</a><br>
+        <a href="https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/" target="_blank" rel="noopener">Kubernetes v1.38: The Lotus of the Heart — Kubernetes Blog</a>
+      </div>
+
+    </article>
+  </div>
+
+  <footer>
+    <span class="mono">&copy; <span id="year"></span> Roman Rabodzei &nbsp;·&nbsp; <a href="../index.html#blog" style="color: var(--accent);">← back to blog</a></span>
+  </footer>
+
+  <script>
+    const html = document.documentElement;
+    function applyTheme(t) { html.setAttribute('data-theme', t); localStorage.setItem('theme', t); }
+    const saved = localStorage.getItem('theme') || 'dark';
+    applyTheme(saved);
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+    const shareBtn = document.getElementById('shareBtn');
+    shareBtn.addEventListener('click', async () => {
+      const shareData = { title: document.title, url: location.href };
+      if (navigator.share) {
+        try { await navigator.share(shareData); shareBtn.classList.add('copied'); setTimeout(() => shareBtn.classList.remove('copied'), 1500); } catch (e) {}
+        return;
+      }
+      try { await navigator.clipboard.writeText(location.href); shareBtn.classList.add('copied'); setTimeout(() => shareBtn.classList.remove('copied'), 1500); } catch (e) {}
+    });
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>
